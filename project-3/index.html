@@ -8,7 +8,7 @@
     
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Midnight Midway</title>
+<title>Everything Sucks.</title>
 
 <style>
 :root {
@@ -326,11 +326,95 @@ footer em {
     transition: none !important;
   }
 }
+
+/* About dropdown */
+
+.about-menu {
+  position: fixed;
+  top: 20px;
+  right: 25px;
+  z-index: 1000;
+  font-family: Georgia, serif;
+}
+
+.about-menu summary {
+  cursor: pointer;
+  list-style: none;
+  color: #8e307a;
+  font-size: 17px;
+}
+
+.about-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.about-menu summary:hover {
+  text-decoration: underline;
+}
+
+.about-content {
+  position: absolute;
+  top: 35px;
+  right: 0;
+
+  width: 340px;
+  max-width: calc(100vw - 40px);
+  max-height: 75vh;
+  overflow-y: auto;
+
+  background: #fffafc;
+  color: #302a38;
+  border: 2px solid #8e307a;
+  border-radius: 18px;
+  padding: 20px 25px;
+
+  box-shadow: 5px 5px 0 #e6c8ff;
+}
+
+.about-content h2 {
+  font-size: 21px;
+  font-weight: normal;
+  color: #8e307a;
+  margin: 0 0 15px;
+}
+
+.about-content p {
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 15px;
+}
+
 </style>
 </head>
 
 <body>
 
+    <details class="about-menu">
+    <summary>about ♥️</summary>
+    
+        <div class="about-content">
+        <h2>about this project</h2>
+        
+        <p>
+      Even in a society that's becoming more progressive,
+      girls are still being told harmful things.
+      According to a 2025 Pew Research Center study,
+      55% of teenage girls feel pressure to look good.
+        </p> <p>
+      I wanted to explore what it's like to grow up
+      surrounded by expectations about how girls should
+      look, behave, and express themselves.
+            </p>
+
+    <p>
+      Through this project, I hope to create a safe space
+      for preteen and teenage girls who feel like they're
+      doing it all alone.
+            </p>
+            
+    <p> by avery weiglein</p>
+        </div>
+    </details>
 <header>
   <div class="sun" aria-hidden="true"></div>
 
