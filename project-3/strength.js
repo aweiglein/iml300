@@ -19,7 +19,7 @@ const comments = [
   },
   {
     criticism: "\"Yeah, she's like a 6/10\"",
-    explanation: "First of all, ew. Also, this is one dumb person's opinion. Who cares? You could be the prettiest shade of blue and someone's favorite color could be green."
+    explanation: "First of all, ew. Also, this is one person's opinion. Who cares? You could be the prettiest shade of blue and someone's favorite color could be green."
   },
   {
     criticism: "I love goth girls. I need a dommy mommy.",
@@ -49,7 +49,7 @@ mallet.addEventListener("click", function() {
   swingCount++;
 
   mallet.disabled = true;
-  gameMessage.textContent = "let's do this...";
+  gameMessage.textContent = "let's see...";
 
   // Hide old comments and explanation
   criticalComment.hidden = true;

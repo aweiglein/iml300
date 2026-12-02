@@ -80,9 +80,7 @@ const response = adviceInput.value.trim();
         await push(responsesRef, {
             text: response
         });
-        
-    alert("your response was saved!");
-        adviceInput.value = "";
+    
         
     } catch (error) {
         console.error("hmm... there was an error saving your response:", error)

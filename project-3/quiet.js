@@ -13,7 +13,7 @@ const memories = [
     },
     {
       image: "assets/grandpa.jpg",
-        text: "My grandpa got ready for bed in the other room. \n\nI was terrified he could hear us."
+        text: "My grandpa got ready for bed in the other room. \n\nWhy was I so terrified he could hear us?"
     },
 ];
 
