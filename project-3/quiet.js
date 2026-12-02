@@ -9,7 +9,7 @@ const memories = [
     },
     {
         image: "assets/fridge.jpg",
-        text: "I got ice for her water, being as quiet as possible."
+        text: "Embarrassed, I quietly got ice for her water."
     },
     {
       image: "assets/grandpa.jpg",
