@@ -1,29 +1,78 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <title>loud</title>
-          <link rel="stylesheet" href="style.css">
-    </head>
-    <body class="loud">
-        
-            <section class="carnival-game">
-     
-         <h1>LOUD </h1>
-                
-        <p>[description]</p>
-     
-                <div class="strength-tester">
-                    <p>(bell)</p>
-                    <p>strength tester</p>
-                    <p>(insert game here)</p>
-                    <p>(mallet)</p>
-                </div>
-                
-    <button>take another swing</button>
-     </section>
-        
-        <a href="index.html">back to home</a>
-        
-    </body>
+
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="sparkles.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LOUD</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="strength.js" defer></script>
+</head>
+
+<body class="loud">
+
+<a href="index.html" class="home-button" aria-label="Home">
+  <img src="assets/home.png" alt="Home">
+</a>
+    
+<section class="carnival-game">
+  <h1>LOUD</h1>
+  <p>step right up! think you got what it takes?</p>
+
+  <div class="strength-tester">
+
+    <div class="bell" id="bell">🔔</div>
+
+    <div class="tester-column">
+      <div class="meter-track">
+        <div class="meter-fill" id="meterFill"></div>
+      </div>
+
+      <div class="meter-labels">
+        <span>TOO MUCH</span>
+        <span>BE MORE</span>
+        <span>TRY HARDER</span>
+      </div>
+    </div>
+
+    <div class="tester-base">LOUD!</div>
+
+    <button class="mallet" id="mallet" type="button"
+      aria-label="Swing the mallet">
+      🔨
+    </button>
+
+    <!-- Comments floating beside the machine -->
+   <div class="comment-area">
+
+  <p id="criticalComment" hidden> </p>
+
+  <p id="criticalComment2" hidden></p>
+
+  <button id="explainButton" type="button" hidden>
+    why is this a problem? ▾
+  </button>
+
+  <p id="commentExplanation" hidden></p>
+
+</div> <!-- closes comment-area -->
+
+</div> <!-- closes strength-tester -->
+
+  <p class="game-message" id="gameMessage">
+      
+    click the hammer to test your strength!
+  </p>
+
+  <button class="retry-button" id="retryButton" type="button">
+    take another swing
+  </button>
+
+</section>
+    
+
+
+</body>
 </html>

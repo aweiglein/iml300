@@ -1,21 +1,34 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8" />
-        <title>quiet</title>
-          <link rel="stylesheet" href="style.css">
-    </head>
-    <body>
-    
-    <div class="story-scene" id="scene">
-       <p>[kitchen drawing goes here]</p> 
-        </div>
-    
-        <button id="nextScene">continue</button>
-        
-        <script src="script.js"></script>
-        
-    </body>
-</html>
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="sparkles.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QUIET</title>
+    <link rel="stylesheet" href="style.css">
+</head>
 
-<a href="index.html">back to home</a>
+<body class="quiet">
+
+   <a href="index.html" class="home-button" aria-label="Home">
+  <img src="assets/home.png" alt="Home">
+</a>
+    <main class="quiet-scene">
+
+<h1>quiet</h1>
+
+<img id="memoryPhoto" alt="A personal memory">
+
+<p id="memoryText"></p>
+
+        <button id="nextMemory">
+            continue
+        </button>
+
+    </main>
+
+    <script src="quiet.js"></script>
+
+</body>
+</html>

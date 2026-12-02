@@ -1,50 +1,407 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     
-    <meta charset="UTF-8">
-    <title>Project 3</title>
-     <link rel="stylesheet" href="style.css">
-    </head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="sparkles.js" defer></script>
     
-   <body>
-       <h1>Project 3</h1>
-       <p>(description here)</p>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Midnight Midway</title>
+
+<style>
+:root {
+  --pink: #d7f2f6;
+  --purple: #8e307a;
+  --ink: #302a38;
+  --yellow: #ffd45e;
+  --lavender: #e6c8ff;
+  --cream: #fffafc;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--pink);
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  overflow-x: hidden;
+  transition: background 0.5s, color 0.5s;
+}
+
+/* Header */
+
+header {
+  position: relative;
+  text-align: center;
+  padding: 65px 20px 15px;
+}
+
+h1 {
+  font-size: clamp(55px, 9vw, 100px);
+  font-weight: normal;
+  line-height: 0.95;
+  letter-spacing: -4px;
+  margin: 0;
+  transform: rotate(-2deg);
+}
+
+h1 span {
+  color: var(--purple);
+  font-style: italic;
+}
+
+.tag {
+  font-size: 16px;
+  line-height: 1.7;
+  max-width: 470px;
+  margin: 30px auto;
+}
+
+.tag s {
+  text-decoration-thickness: 1px;
+}
+
+/* Three entrances */
+
+.midway {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 55px;
+  max-width: 1100px;
+  margin: 40px auto 0;
+  padding: 20px 25px;
+}
+
+.door {
+  display: block;
+  position: relative;
+  width: 260px;
+  padding: 45px 28px;
+  text-decoration: none;
+  text-align: center;
+  color: var(--purple);
+  transition: transform 0.25s, box-shadow 0.25s;
+}
+
+.door b {
+  display: block;
+  font-size: 43px;
+  letter-spacing: -2px;
+  margin-bottom: 16px;
+}
+
+.door small {
+  display: block;
+  font-size: 15px;
+  font-weight: normal;
+  line-height: 1.5;
+}
+
+.door:focus-visible {
+  outline: 3px dashed var(--purple);
+  outline-offset: 8px;
+}
+
+/* LOUD */
+
+.loud {
+  background: var(--yellow);
+  border: 3px solid var(--purple);
+  border-radius: 16px 30px 13px 27px;
+  transform: rotate(-6deg);
+  box-shadow: 5px 6px 0 rgba(0, 59, 88, 0.2);
+}
+
+.loud:hover {
+  transform: rotate(-3deg) translateY(-8px);
+  box-shadow: 8px 10px 0 rgba(9, 74, 78, 0.2);
+}
 
 
-<div class="options">
-    
-<a href="quiet.html">quiet</a> 
+/* LOST */
 
-<a href="loud.html">loud</a>
+.lost {
+  background: none;
+  border: none;
+  width: 260px;
+  min-height: 229px;
+  padding: 90px 45px 40px;
+  transform: rotate(4deg);
+  animation: float 7s ease-in-out infinite;
+}
 
-<a href="lost.html" class="lost-card">lost</a> 
-    
-</div>
-<script type="module">
-  // Import the functions you need from the SDKs you need
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-import { getDatabase } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-  // TODO: Add SDKs for Firebase products that you want to use
-  // https://firebase.google.com/docs/web/setup#available-libraries
+.cloud {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
 
-  // Your web app's Firebase configuration
-  const firebaseConfig = {
-    apiKey: "AIzaSyDApgfQYeVCqkQuvgO-1hSnnxvYlMEZGpc",
-    authDomain: "iml300-project3-609d6.firebaseapp.com",
-    databaseURL: "https://iml300-project3-609d6-default-rtdb.firebaseio.com",
-    projectId: "iml300-project3-609d6",
-    storageBucket: "iml300-project3-609d6.firebasestorage.app",
-    messagingSenderId: "483208001205",
-    appId: "1:483208001205:web:551005a07af6c4a38970fc"
-  };
+.cloud path {
+  fill: var(--lavender);
+  stroke: var(--purple);
+  stroke-width: 3;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
 
-  // Initialize Firebase
-  const app = initializeApp(firebaseConfig);
-    const database = getDatabase (app);
-</script>
+.lost b {
+  position: relative;
+  z-index: 1;
+  font-size: 30px;
+  letter-spacing: -1px;
+  margin-bottom: 12px;
+}
 
-       
-    </body>
-    
+.lost small {
+  position: relative;
+  z-index: 1;
+  display: block;
+  font-size: 13px;
+  line-height: 1.35;
+  max-width: 155px;
+  margin: 0 auto;
+}
+
+.lost:hover {
+  animation-play-state: paused;
+}
+
+.lost:hover .cloud path {
+  fill: #d7b3fb;
+}
+
+@keyframes float {
+  50% {
+    transform: rotate(1deg) translateY(-14px);
+  }
+}
+
+
+
+/* QUIET */
+
+.quiet {
+  background: var(--ink);
+  color: var(--cream);
+  border: 3px solid var(--purple);
+  border-radius: 110px 110px 12px 12px;
+  transform: rotate(-2deg);
+  padding: 55px 22px 40px;
+  width: 230px;
+  box-shadow: 5px 6px 0 rgba(142, 48, 122, 0.2);
+}
+
+.quiet b {
+  color: var(--pink);
+  font-size: 38px;
+}
+
+.quiet:hover {
+  transform: rotate(0deg) translateY(-5px);
+  box-shadow: 7px 8px 0 var(--purple);
+}
+
+/* Eye on the QUIET door */
+
+.eye {
+  width: 46px;
+  height: 24px;
+  margin: 0 auto 15px;
+  background: var(--cream);
+  border-radius: 50%;
+  position: relative;
+  transform: scaleY(0.12);
+  transition: transform 0.5s;
+}
+
+.eye::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  background: #0a0719;
+  border-radius: 50%;
+  left: calc(50% - 7px + var(--ex, 0px));
+  top: calc(50% - 7px + var(--ey, 0px));
+}
+
+.quiet:hover .eye,
+.quiet:focus-visible .eye {
+  transform: scaleY(1);
+}
+
+/* Darkening effect when hovering over QUIET */
+
+body.dim {
+  background: #17131d;
+  color: var(--pink);
+}
+
+body.dim .loud,
+    body.dim .lost {
+  opacity: 0.3;
+}
+
+/* Footer */
+
+footer {
+  display: block;
+  width: 100%;
+  max-width: none;
+  text-align: center;
+  margin: 0 auto;
+  padding: 55px 20px 130px;
+  color: var(--purple);
+  font-size: 15px;
+  line-height: 1.7;
+}
+
+footer em {
+  display: block;
+  font-size: 23px;
+  margin-bottom: 10px;
+}
+
+.bubble {
+  background: var(--cream);
+  border: 3px solid var(--purple);
+  border-radius: 18px 18px 18px 4px;
+  color: var(--ink);
+  padding: 10px 14px;
+  max-width: 230px;
+  font-size: 14px;
+  line-height: 1.4;
+  transform: rotate(1deg);
+}
+
+/* Mobile */
+@media (max-width: 700px) {
+  header {
+    padding-top: 85px;
+  }
+
+  .midway {
+    gap: 30px;
+  }
+}
+
+  .lost {
+  background: none;
+  border: none;
+  padding: 85px 40px 45px;
+  transform: rotate(4deg);
+  animation: float 7s ease-in-out infinite;
+}
+.lost b {
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.lost small {
+  font-size: 16px;
+  line-height: 1.5;
+  max-width: 155px;
+  margin: 0 auto;
+}
+
+.lost {
+    width: 300px;
+    padding: 75px 35px -43px;
+}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="sun" aria-hidden="true"></div>
+
+  <h1>
+    Everything<br>
+    <span>Sucks.</span>
+  </h1>
+
+  <p class="tag">
+    Growing up is a clown show,<br>but you're not alone.
+  </p>
+</header>
+
+<main class="midway">
+
+  <!-- LOUD -->
+  <a class="door loud" href="loud.html">
+    <b>LOUD</b>
+    <small>
+      Step right up and test your strength! <br><br>
+      FYI, everyone has an opinion on how you swing.
+    </small>
+  </a>
+
+  <!-- LOST -->
+  <a class="door lost" href="lost.html">
+
+    <svg class="cloud"
+      viewBox="0 0 300 200"
+      preserveAspectRatio="none"
+      aria-hidden="true">
+
+      <path d="
+        M75 175
+        C25 175 15 120 62 112
+        C52 62 112 38 142 68
+        C165 22 238 32 240 82
+        C292 80 298 150 252 160
+        C250 182 225 178 215 175
+        Z
+      "/>
+    </svg>
+
+    <b>LOST</b>
+
+    <small>
+      Advice we wish
+      we had.
+    </small>
+
+  </a>
+
+  <!-- QUIET -->
+  <a class="door quiet" href="quiet.html">
+
+    <div class="eye" aria-hidden="true"></div>
+
+    <b>QUIET</b>
+
+    <small>
+      Things that are too taboo to say. 
+    </small>
+
+  </a>
+
+</main>
+
+<footer>
+  <em>welcome in!</em>
+ just want to let you know i love you, and everything's gonna be okay :)
+</footer>
+
+</body>
 </html>

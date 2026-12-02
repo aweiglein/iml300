@@ -1,40 +1,47 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
+<head>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.4/p5.min.js"></script>
+<script src="sparkles.js" defer></script>
+    <meta charset="UTF-8" />
+    <title>lost</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="lost">
     
-    <head>
-        <meta charset="UTF-8" />
-        <title>lost</title>
-          <link rel="stylesheet" href="style.css">
-    </head>
+<a href="index.html" class="home-button" aria-label="Home">
+  <img src="assets/home.png" alt="Home">
+</a>
+
+    <!-- SCROLLING MEMORIES AT THE TOP -->
+
+   
+
+
+    <!-- ADVICE WALL -->
     
-    <body class="lost">
-        
-        <section class="advice-wall">
-            
-        <h2> I wish someone told me...</h2>
-        <p>
-    
-        </p>
-        
+<section class="advice-wall">
+
+    <div id="floatingNotes"></div>
+
+    <div class="advice-center">
+        <h2>I wish someone told me...</h2>
+
         <textarea
-                  id="adviceInput"
-                  placeholder="type something..."
-                  maxlength="200"></textarea>
-        
+            id="adviceInput"
+            placeholder="type something..."
+            maxlength="200"></textarea>
+
         <button id="submitAdvice">done</button>
-            
-            <div id="floatingNotes">
-        
-    
-                             </div>
-            </div>
-                             
-                             </section>
-                             
-                             <a href="index.html"> back to home </a>
-        
-        <script type="module" src="lost.js"></script>
-                             
-                             </body>
-                             
-                             </html>
+    </div>
+
+</section>
+
+    <script type="module" src="lost.js"></script>
+    <script src="lost-memories.js" defer></script>
+
+</body>
+</html>
