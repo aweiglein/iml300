@@ -1,262 +1,203 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>Rainbow Cloud Landscape</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the cost of nice — a consent design experiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  html, body { margin: 0; padding: 0; overflow: hidden; background: #0a0a1a; }
-  canvas { display: block; }
+  :root{
+    --bg:#F5F5F2;
+    --ink:#141414;
+    --ink-soft:#6B685F;
+    --line:#DEDAD0;
+    --friendly-accent:#FF5C7A;
+    --friendly-accent-soft:#FFE7EC;
+    --raw-accent:#2255CC;
+    --raw-accent-soft:#E7EDF8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:600px;margin:0 auto;padding:64px 24px 96px;}
+
+  header{margin-bottom:8px;}
+  .eyebrow{font-size:13px;color:var(--ink-soft);margin:0 0 16px;}
+  h1{font-size:34px;line-height:1.15;margin:0 0 14px;font-weight:700;}
+  .sub{font-size:16px;line-height:1.6;color:var(--ink-soft);margin:0;max-width:46ch;}
+
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:40px 0 16px;flex-wrap:wrap;}
+  .toggle{display:inline-flex;border:1px solid var(--line);}
+  .toggle button{border:none;background:none;padding:10px 18px;font-size:14px;cursor:pointer;color:var(--ink-soft);}
+
+  .mode-friendly .toggle{border-radius:999px;overflow:hidden;}
+  .mode-friendly .toggle button.active{background:var(--friendly-accent);color:#fff;font-weight:700;}
+
+  .mode-raw .toggle{border-radius:0;border-color:var(--ink);}
+  .mode-raw .toggle button{font-family:'IBM Plex Mono',monospace;}
+  .mode-raw .toggle button.active{background:var(--ink);color:var(--bg);}
+
+  .ticker{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-bottom:28px;}
+  .mode-raw .ticker{font-family:'IBM Plex Mono',monospace;}
+
+  .card{padding:36px 32px;border:1px solid var(--line);}
+  .mode-friendly .card{border-radius:22px;background:var(--friendly-accent-soft);border-color:transparent;}
+  .mode-raw .card{border-radius:0;background:#fff;border-color:var(--ink);}
+
+  .step-title{font-size:26px;margin:0 0 12px;}
+  .mode-friendly .step-title{font-family:'Baloo 2',sans-serif;font-weight:700;}
+  .mode-raw .step-title{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:16px;}
+
+  .step-desc{font-size:17px;line-height:1.6;color:var(--ink-soft);margin:0 0 28px;}
+  .mode-raw .step-desc{font-family:'IBM Plex Mono',monospace;font-size:14px;line-height:1.7;color:var(--ink);}
+
+  .primary-btn{width:100%;padding:16px;border:none;font-size:16px;cursor:pointer;}
+  .mode-friendly .primary-btn{background:var(--friendly-accent);color:#fff;border-radius:14px;font-weight:700;font-family:'Baloo 2',sans-serif;}
+
+  .skip-wrap{text-align:center;margin-top:14px;}
+  .skip-link{font-size:13px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}
+  .confirm-skip{font-size:13px;padding:6px 12px;margin-left:8px;border:1px solid var(--ink-soft);background:none;cursor:pointer;}
+
+  .choice-row{display:flex;gap:12px;}
+  .choice-btn{flex:1;padding:14px;border:1px solid var(--ink);background:#fff;font-size:14px;cursor:pointer;font-family:'IBM Plex Mono',monospace;}
+  .choice-btn:hover{background:var(--raw-accent-soft);}
+
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;}
+  .metric{padding:18px;border:1px solid var(--line);}
+  .mode-friendly .metric{border-radius:16px;background:var(--friendly-accent-soft);border-color:transparent;}
+  .mode-raw .metric{border-radius:0;background:#fff;border-color:var(--ink);font-family:'IBM Plex Mono',monospace;}
+  .metric .label{font-size:12px;color:var(--ink-soft);margin:0 0 6px;}
+  .metric .value{font-size:26px;font-weight:700;margin:0;}
+  .mode-raw .metric .value{font-weight:500;}
+
+  .tagline{font-size:16px;line-height:1.6;color:var(--ink-soft);margin:0 0 24px;}
+  .mode-raw .tagline{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--ink);}
+
+  .secondary-btn{padding:14px 20px;border:1px solid var(--ink);background:none;font-size:14px;cursor:pointer;}
+  .mode-friendly .secondary-btn{border-radius:999px;border-color:var(--friendly-accent);color:var(--friendly-accent);font-weight:700;}
+  .mode-raw .secondary-btn{border-radius:0;font-family:'IBM Plex Mono',monospace;}
+
+  footer{margin-top:64px;font-size:13px;color:var(--ink-soft);}
 </style>
 </head>
 <body>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+<div id="app" class="mode-friendly">
+  <header>
+    <p class="eyebrow">a design experiment</p>
+    <h1>the cost of nice</h1>
+    <p class="sub">same three permission requests, run through two interfaces. toggle between them. watch what changes isn't the choice — it's what saying no costs you.</p>
+  </header>
+
+  <div class="toggle-row">
+    <div class="toggle">
+      <button id="mode-friendly-btn" type="button" class="active">friendly mode</button>
+      <button id="mode-raw-btn" type="button">raw mode</button>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <span>data points collected: <span id="ticker">0</span></span>
+    <span id="step-count">step 1 of 3</span>
+  </div>
+
+  <div id="stage"></div>
+
+  <footer>built to make a point about friction, not to sell you anything.</footer>
+</div>
+
 <script>
+const steps = [
+  { title: 'Location access', friendly: 'Get better results near you.', raw: 'share precise gps location continuously, even when the app is closed, to target ads by neighborhood.' },
+  { title: 'Personalized picks', friendly: 'See picks made just for you.', raw: 'build a behavioral profile from every click, pause and scroll, to predict what keeps you engaged.' },
+  { title: 'Cross-app activity', friendly: 'Stay in sync everywhere.', raw: 'track activity across other apps and sites you use, linked to this profile indefinitely.' }
+];
 
-let clouds = [];
-let drops = [];
-let hills = [];
-let prevMouse = { x: 0, y: 0 };
-let stars = [];
+let state = { mode: 'friendly', step: 0, dataPoints: 0, extraClicks: 0, skipPending: false };
 
-function setup() {
-  createCanvas(windowWidth, windowHeight);
-  colorMode(HSB, 360, 100, 100, 100);
-
-  // Generate a few clouds scattered across the upper portion of the sky
-  let cloudCount = 6;
-  for (let i = 0; i < cloudCount; i++) {
-    clouds.push({
-      x: random(width),
-      y: random(height * 0.08, height * 0.35),
-      w: random(90, 180),
-      speed: random(0.1, 0.35),
-      puffSeed: random(1000)
-    });
-  }
-
-  // Generate rolling hill layers (back to front)
-  hills.push(makeHill(height * 0.62, 30, 220));
-  hills.push(makeHill(height * 0.72, 40, 260));
-  hills.push(makeHill(height * 0.85, 55, 300));
-
-  // Background stars/sparkles for a dusky sky
-  for (let i = 0; i < 80; i++) {
-    stars.push({ x: random(width), y: random(height * 0.5), s: random(0.5, 2), tw: random(1000) });
-  }
-
-  prevMouse = { x: mouseX, y: mouseY };
+function resetState(){
+  state = { mode: state.mode, step: 0, dataPoints: 0, extraClicks: 0, skipPending: false };
+  render();
+}
+function setMode(m){
+  state.mode = m;
+  document.getElementById('app').className = 'mode-' + m;
+  resetState();
 }
 
-function makeHill(baseY, amp, wavelength) {
-  let pts = [];
-  let phase = random(1000);
-  for (let x = 0; x <= width + 20; x += 20) {
-    let y = baseY + sin((x + phase) / wavelength * TWO_PI) * amp * 0.4
-             + sin((x + phase * 1.7) / (wavelength * 0.5) * TWO_PI) * amp * 0.15;
-    pts.push({ x, y });
-  }
-  return { baseY, pts };
+function attachStageListeners(){
+  const cont = document.getElementById('continue-btn');
+  if(cont) cont.addEventListener('click', ()=>{ state.dataPoints += 35; state.step += 1; state.skipPending=false; render(); });
+  const skip = document.getElementById('skip-link');
+  if(skip) skip.addEventListener('click', ()=>{ state.skipPending = true; render(); });
+  const confirmSkip = document.getElementById('confirm-skip-btn');
+  if(confirmSkip) confirmSkip.addEventListener('click', ()=>{ state.extraClicks += 1; state.step += 1; state.skipPending=false; render(); });
+  const allow = document.getElementById('allow-btn');
+  if(allow) allow.addEventListener('click', ()=>{ state.dataPoints += 8; state.step += 1; render(); });
+  const deny = document.getElementById('deny-btn');
+  if(deny) deny.addEventListener('click', ()=>{ state.step += 1; render(); });
+  const tryOther = document.getElementById('try-other-btn');
+  if(tryOther) tryOther.addEventListener('click', ()=>{ setMode(state.mode==='friendly' ? 'raw' : 'friendly'); });
 }
 
-function windowResized() {
-  resizeCanvas(windowWidth, windowHeight);
-  hills = [];
-  hills.push(makeHill(height * 0.62, 30, 220));
-  hills.push(makeHill(height * 0.72, 40, 260));
-  hills.push(makeHill(height * 0.85, 55, 300));
-}
+function render(){
+  document.getElementById('ticker').textContent = state.dataPoints;
+  document.getElementById('step-count').textContent = state.step < 3 ? ('step ' + (state.step+1) + ' of 3') : 'summary';
+  document.getElementById('mode-friendly-btn').classList.toggle('active', state.mode==='friendly');
+  document.getElementById('mode-raw-btn').classList.toggle('active', state.mode==='raw');
 
-function draw() {
-  drawSky();
-  drawStars();
-  drawHillsBack();
-  drawClouds();
-  updateAndDrawDrops();
-  drawHillsFront();
-  spawnRainFromCursorClouds();
-
-  prevMouse.x = mouseX;
-  prevMouse.y = mouseY;
-}
-
-function drawSky() {
-  // Vertical gradient pastel sunset — dusty lavender up top, through coral, into warm peachy gold near horizon
-  for (let y = 0; y < height; y++) {
-    let t = y / height;
-    let hue, sat, bri;
-    if (t < 0.45) {
-      // lavender to soft coral
-      let tt = t / 0.45;
-      hue = lerp(275, 340, tt);
-      sat = lerp(35, 45, tt);
-      bri = lerp(88, 94, tt);
+  const stage = document.getElementById('stage');
+  if(state.step < 3){
+    const s = steps[state.step];
+    if(state.mode === 'friendly'){
+      stage.innerHTML = `
+        <div class="card">
+          <p class="step-title">${s.title}</p>
+          <p class="step-desc">${s.friendly}</p>
+          <button id="continue-btn" type="button" class="primary-btn">Continue</button>
+          <div class="skip-wrap">
+            ${state.skipPending ? `
+              <span style="font-size:13px;color:var(--ink-soft);">skip this?</span>
+              <button id="confirm-skip-btn" type="button" class="confirm-skip">confirm skip</button>
+            ` : `<span id="skip-link" class="skip-link">not now</span>`}
+          </div>
+        </div>`;
     } else {
-      // coral through peach into warm gold
-      let tt = (t - 0.45) / 0.55;
-      hue = lerp(340, 30, tt);
-      sat = lerp(45, 55, tt);
-      bri = lerp(94, 99, tt);
+      stage.innerHTML = `
+        <div class="card">
+          <p class="step-title">${s.title.toLowerCase()}</p>
+          <p class="step-desc">${s.raw}</p>
+          <div class="choice-row">
+            <button id="allow-btn" type="button" class="choice-btn">allow</button>
+            <button id="deny-btn" type="button" class="choice-btn">don't allow</button>
+          </div>
+        </div>`;
     }
-    stroke(hue, sat, bri);
-    line(0, y, width, y);
+  } else {
+    const explained = state.mode === 'raw' ? 3 : 0;
+    stage.innerHTML = `
+      <div class="metrics">
+        <div class="metric"><p class="label">data points collected</p><p class="value">${state.dataPoints}</p></div>
+        <div class="metric"><p class="label">extra clicks to say no</p><p class="value">${state.extraClicks}</p></div>
+        <div class="metric"><p class="label">choices explained to you</p><p class="value">${explained}/3</p></div>
+      </div>
+      <p class="tagline">${state.mode==='friendly' ? 'three taps, zero explanations, a profile built without you noticing.' : "three choices, fully explained, same three taps. nothing hidden costs you nothing extra."}</p>
+      <button id="try-other-btn" type="button" class="secondary-btn">try ${state.mode==='friendly' ? 'raw mode' : 'friendly mode'}</button>
+    `;
   }
-  noStroke();
-
-  // soft glowing sun near the horizon
-  let sunX = width * 0.7;
-  let sunY = height * 0.5;
-  for (let r = 260; r > 0; r -= 6) {
-    let a = map(r, 0, 260, 55, 0);
-    fill(35, 55, 100, a);
-    circle(sunX, sunY, r);
-  }
-  fill(40, 40, 100, 90);
-  circle(sunX, sunY, 90);
+  attachStageListeners();
 }
 
-function drawStars() {
-  noStroke();
-  for (let s of stars) {
-    let heightFade = map(s.y, 0, height * 0.25, 1, 0, true);
-    let a = (20 + 20 * sin(frameCount * 0.02 + s.tw)) * heightFade;
-    fill(45, 15, 100, a);
-    circle(s.x, s.y, s.s);
-  }
-}
+document.getElementById('mode-friendly-btn').addEventListener('click', ()=> setMode('friendly'));
+document.getElementById('mode-raw-btn').addEventListener('click', ()=> setMode('raw'));
 
-function drawHillsBack() {
-  drawHill(hills[0], 300, 22, 82);
-  drawHill(hills[1], 345, 32, 68);
-}
-
-function drawHillsFront() {
-  drawHill(hills[2], 320, 45, 42);
-}
-
-function drawHill(hill, hue, sat, bri) {
-  noStroke();
-  fill(hue, sat, bri);
-  beginShape();
-  vertex(0, height);
-  for (let p of hill.pts) vertex(p.x, p.y);
-  vertex(width, height);
-  endShape(CLOSE);
-}
-
-function drawClouds() {
-  noStroke();
-  for (let c of clouds) {
-    c.x += c.speed;
-    if (c.x > width + c.w) c.x = -c.w;
-
-    // soft lavender-mauve shadow layer underneath for depth
-    fill(310, 25, 82, 55);
-    let shadowPuffs = 9;
-    for (let i = 0; i < shadowPuffs; i++) {
-      let angle = (i / shadowPuffs) * TWO_PI;
-      let px = c.x + cos(angle + c.puffSeed) * c.w * 0.32;
-      let py = c.y + sin(angle * 1.3 + c.puffSeed) * c.w * 0.14 + c.w * 0.05;
-      let sz = c.w * (0.4 + 0.15 * sin(angle * 2 + frameCount * 0.01));
-      ellipse(px, py, sz, sz * 0.8);
-    }
-
-    // main fluffy body — warm peachy-cream, lit by the setting sun
-    fill(35, 20, 99, 96);
-    let puffs = 12;
-    for (let i = 0; i < puffs; i++) {
-      let angle = (i / puffs) * TWO_PI;
-      let wobble = sin(angle * 2.2 + frameCount * 0.01 + c.puffSeed) * 0.5 + 0.5;
-      let px = c.x + cos(angle + c.puffSeed) * c.w * 0.34;
-      let py = c.y + sin(angle * 1.2 + c.puffSeed) * c.w * 0.16;
-      let sz = c.w * (0.38 + 0.22 * wobble);
-      ellipse(px, py, sz, sz * 0.85);
-    }
-
-    // extra tiny top puffs for extra fluff
-    let topPuffs = 5;
-    for (let i = 0; i < topPuffs; i++) {
-      let t = i / (topPuffs - 1);
-      let px = c.x + lerp(-c.w * 0.3, c.w * 0.3, t);
-      let py = c.y - c.w * 0.18 - sin(t * PI) * c.w * 0.14;
-      let sz = c.w * (0.28 + 0.1 * sin(t * PI));
-      ellipse(px, py, sz, sz * 0.85);
-    }
-
-    // core fill to smooth out gaps
-    fill(35, 18, 99, 98);
-    ellipse(c.x, c.y, c.w * 0.85, c.w * 0.48);
-
-    // rosy blush on the underside
-    fill(350, 30, 95, 35);
-    ellipse(c.x, c.y + c.w * 0.14, c.w * 0.65, c.w * 0.2);
-
-    // golden highlight on top, sun-facing side
-    fill(45, 35, 100, 55);
-    ellipse(c.x - c.w * 0.08, c.y - c.w * 0.14, c.w * 0.4, c.w * 0.22);
-  }
-}
-
-function spawnRainFromCursorClouds() {
-  // Only spawn drops from clouds near the cursor, and only while the cursor is moving
-  let moveDist = dist(mouseX, mouseY, prevMouse.x, prevMouse.y);
-  let isMoving = moveDist > 0.5;
-
-  for (let c of clouds) {
-    let d = dist(mouseX, mouseY, c.x, c.y);
-    let influenceRadius = c.w * 2.2;
-
-    if (d < influenceRadius) {
-      let proximity = 1 - d / influenceRadius; // 0 to 1
-      let intensity = isMoving ? map(moveDist, 0, 40, 0, 1, true) : 0.15;
-      let spawnChance = proximity * intensity;
-
-      if (random() < spawnChance * 0.9) {
-        let dropX = c.x + random(-c.w * 0.4, c.w * 0.4);
-        let dropY = c.y + random(0, c.w * 0.15);
-        drops.push({
-          x: dropX,
-          y: dropY,
-          vy: random(3, 6),
-          vx: random(-0.5, 0.5),
-          hue: random(360),
-          size: random(3, 7),
-          life: 255
-        });
-      }
-    }
-  }
-}
-
-function updateAndDrawDrops() {
-  noStroke();
-  for (let i = drops.length - 1; i >= 0; i--) {
-    let d = drops[i];
-    d.x += d.vx;
-    d.y += d.vy;
-    d.vy += 0.08; // gravity
-    d.hue = (d.hue + 1.5) % 360; // cycling rainbow color as it falls
-
-    fill(d.hue, 45, 100, 90);
-    ellipse(d.x, d.y, d.size, d.size * 1.6);
-
-    // small glow trail
-    fill(d.hue, 35, 100, 30);
-    ellipse(d.x, d.y - d.size * 0.8, d.size * 0.6, d.size);
-
-    if (d.y > height + 20) {
-      drops.splice(i, 1);
-    }
-  }
-
-  // cap drop count for performance
-  if (drops.length > 500) {
-    drops.splice(0, drops.length - 500);
-  }
-}
-
-function mouseMoved() {
-  // handled in spawnRainFromCursorClouds via prevMouse comparison
-}
+render();
 </script>
 </body>
 </html>
