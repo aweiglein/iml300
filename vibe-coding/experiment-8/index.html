@@ -1,0 +1,39 @@
+><h2>PASSPORT</h2><div id="stamps"><span class="d" style="font:13px ui-monospace,monospace">no stamps yet</span></div><div id="tally" class="d" style="font:12px ui-monospace,monospace;margin-top:6px"></div></div>
+<div class="q">Nakamura reads this kind of play as <span class="pill">tourism</span> a recreational crossing, with the risks of being a racial minority left at the door. This piece is a critique, not a travel guide.</div>
+</main>
+<script>
+const log=document.getElementById('log'),ui=document.getElementById('ui'),stamps=document.getElementById('stamps'),tally=document.getElementById('tally');
+const T=[
+ {n:'Samurai',t:'Honor. Swords. Mystique.'},
+ {n:'Ninja',t:'Stealth. Speed. Mystique.'},
+ {n:'Geisha',t:'Grace. Tea. Mystique.'},
+ {n:'Kung-fu Master',t:'Wisdom. Fists. Mystique.'}];
+const R=[['being stereotyped','waived'],['being passed over','never issued'],['being asked "where are you really from"','not applicable to you'],['being read as a type','opt-out available'],['being a minority at all','expires on log off']];
+let trips=[],miss=0,busy=false;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+function say(h,c){const p=document.createElement('p');if(c)p.className=c;p.innerHTML=h;log.appendChild(p);p.scrollIntoView({block:'nearest',behavior:'smooth'});return p}
+async function type(h,c){const p=say('',c);const tmp=document.createElement('div');tmp.innerHTML=h;const s=tmp.textContent;if(/</.test(h)){p.innerHTML=h;return}for(let i=0;i<s.length;i++){p.textContent+=s[i];if(i%2)await sleep(12)}}
+function menu(){ui.innerHTML='';const o=document.createElement('div');o.className='opts';
+ T.forEach((x,i)=>{const b=document.createElement('button');b.innerHTML=x.n+'<small>'+x.t+'</small>';b.onclick=()=>go(i);o.appendChild(b)});
+ const e=document.createElement('button');e.className='empty';e.innerHTML='— <small>no listing</small>';e.onclick=absent;o.appendChild(e);ui.appendChild(o)}
+async function intro(){await type('> connect lambdamoo.travel','g');await type('Surfing the Internet is already travel: recreational, exotic, exciting.');await type('Where would you like to go today? Pick an identity.');menu()}
+async function go(i){if(busy)return;busy=true;ui.innerHTML='';const x=T[i];
+ await type('> become '+x.n.toLowerCase(),'g');
+ await type('You are now a '+x.n+'. Players around you read a type, not a person. It is fun!');
+ const l=say('<span class="d">RISK LEDGER</span>');
+ for(const [r,s] of R){await sleep(450);const d=document.createElement('div');d.className='row';d.innerHTML='<span>'+r+'</span><span class="g">'+s+'</span>';l.appendChild(d)}
+ await sleep(500);
+ trips.push(x.n);addStamp(x.n);
+ await type('Your real-life risks: unchanged. Log off whenever you like.','d');
+ const b=document.createElement('button');b.textContent='Log off';b.onclick=async()=>{ui.innerHTML='';await type('> logout','g');await type('You return as yourself. Nobody who lives the identity you wore gets a log off button.');busy=false;menu()};
+ ui.appendChild(b)}
+async function absent(){if(busy)return;busy=true;ui.innerHTML='';miss++;addStamp(null);
+ await type('> become someone ordinary, specific, and Asian','g');
+ await type('ERROR 404: no such listing.','g');
+ await type('Seldom enacted here. Its absence can only be read as a symptom of suppression.');
+ const b=document.createElement('button');b.textContent='Back to the bureau';b.onclick=()=>{busy=false;menu()};ui.appendChild(b)}
+function addStamp(n){if(!stamps.querySelector('.stamp'))stamps.innerHTML='';
+ if(n){const s=document.createElement('span');s.className='stamp';s.textContent=n;stamps.appendChild(s)}
+ tally.textContent='trips taken: '+trips.length+' // non-stereotyped listings found: 0 // attempts to find one: '+miss}
+intro();
+</script></body></html>
