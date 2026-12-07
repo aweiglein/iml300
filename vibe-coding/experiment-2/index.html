@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Rainbow Cloud Landscape</title>
+<style>
+  html, body { margin: 0; padding: 0; overflow: hidden; background: #0a0a1a; }
+  canvas { display: block; }
+</style>
+</head>
+<body>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+<script>
+
+let clouds = [];
+let drops = [];
+let hills = [];
+let prevMouse = { x: 0, y: 0 };
+let stars = [];
+
+function setup() {
+  createCanvas(windowWidth, windowHeight);
+  colorMode(HSB, 360, 100, 100, 100);
+
+  // Generate a few clouds scattered across the upper portion of the sky
+  let cloudCount = 6;
+  for (let i = 0; i < cloudCount; i++) {
+    clouds.push({
+      x: random(width),
+      y: random(height * 0.08, height * 0.35),
+      w: random(90, 180),
+      speed: random(0.1, 0.35),
+      puffSeed: random(1000)
+    });
+  }
+
+  // Generate rolling hill layers (back to front)
+  hills.push(makeHill(height * 0.62, 30, 220));
+  hills.push(makeHill(height * 0.72, 40, 260));
+  hills.push(makeHill(height * 0.85, 55, 300));
+
+  // Background stars/sparkles for a dusky sky
+  for (let i = 0; i < 80; i++) {
+    stars.push({ x: random(width), y: random(height * 0.5), s: random(0.5, 2), tw: random(1000) });
+  }
+
+  prevMouse = { x: mouseX, y: mouseY };
+}
+
+function makeHill(baseY, amp, wavelength) {
+  let pts = [];
+  let phase = random(1000);
+  for (let x = 0; x <= width + 20; x += 20) {
+    let y = baseY + sin((x + phase) / wavelength * TWO_PI) * amp * 0.4
+             + sin((x + phase * 1.7) / (wavelength * 0.5) * TWO_PI) * amp * 0.15;
+    pts.push({ x, y });
+  }
+  return { baseY, pts };
+}
+
+function windowResized() {
+  resizeCanvas(windowWidth, windowHeight);
+  hills = [];
+  hills.push(makeHill(height * 0.62, 30, 220));
+  hills.push(makeHill(height * 0.72, 40, 260));
+  hills.push(makeHill(height * 0.85, 55, 300));
+}
+
+function draw() {
+  drawSky();
+  drawStars();
+  drawHillsBack();
+  drawClouds();
+  updateAndDrawDrops();
+  drawHillsFront();
+  spawnRainFromCursorClouds();
+
+  prevMouse.x = mouseX;
+  prevMouse.y = mouseY;
+}
+
+function drawSky() {
+  // Vertical gradient pastel sunset — dusty lavender up top, through coral, into warm peachy gold near horizon
+  for (let y = 0; y < height; y++) {
+    let t = y / height;
+    let hue, sat, bri;
+    if (t < 0.45) {
+      // lavender to soft coral
+      let tt = t / 0.45;
+      hue = lerp(275, 340, tt);
+      sat = lerp(35, 45, tt);
+      bri = lerp(88, 94, tt);
+    } else {
+      // coral through peach into warm gold
+      let tt = (t - 0.45) / 0.55;
+      hue = lerp(340, 30, tt);
+      sat = lerp(45, 55, tt);
+      bri = lerp(94, 99, tt);
+    }
+    stroke(hue, sat, bri);
+    line(0, y, width, y);
+  }
+  noStroke();
+
+  // soft glowing sun near the horizon
+  let sunX = width * 0.7;
+  let sunY = height * 0.5;
+  for (let r = 260; r > 0; r -= 6) {
+    let a = map(r, 0, 260, 55, 0);
+    fill(35, 55, 100, a);
+    circle(sunX, sunY, r);
+  }
+  fill(40, 40, 100, 90);
+  circle(sunX, sunY, 90);
+}
+
+function drawStars() {
+  noStroke();
+  for (let s of stars) {
+    let heightFade = map(s.y, 0, height * 0.25, 1, 0, true);
+    let a = (20 + 20 * sin(frameCount * 0.02 + s.tw)) * heightFade;
+    fill(45, 15, 100, a);
+    circle(s.x, s.y, s.s);
+  }
+}
+
+function drawHillsBack() {
+  drawHill(hills[0], 300, 22, 82);
+  drawHill(hills[1], 345, 32, 68);
+}
+
+function drawHillsFront() {
+  drawHill(hills[2], 320, 45, 42);
+}
+
+function drawHill(hill, hue, sat, bri) {
+  noStroke();
+  fill(hue, sat, bri);
+  beginShape();
+  vertex(0, height);
+  for (let p of hill.pts) vertex(p.x, p.y);
+  vertex(width, height);
+  endShape(CLOSE);
+}
+
+function drawClouds() {
+  noStroke();
+  for (let c of clouds) {
+    c.x += c.speed;
+    if (c.x > width + c.w) c.x = -c.w;
+
+    // soft lavender-mauve shadow layer underneath for depth
+    fill(310, 25, 82, 55);
+    let shadowPuffs = 9;
+    for (let i = 0; i < shadowPuffs; i++) {
+      let angle = (i / shadowPuffs) * TWO_PI;
+      let px = c.x + cos(angle + c.puffSeed) * c.w * 0.32;
+      let py = c.y + sin(angle * 1.3 + c.puffSeed) * c.w * 0.14 + c.w * 0.05;
+      let sz = c.w * (0.4 + 0.15 * sin(angle * 2 + frameCount * 0.01));
+      ellipse(px, py, sz, sz * 0.8);
+    }
+
+    // main fluffy body — warm peachy-cream, lit by the setting sun
+    fill(35, 20, 99, 96);
+    let puffs = 12;
+    for (let i = 0; i < puffs; i++) {
+      let angle = (i / puffs) * TWO_PI;
+      let wobble = sin(angle * 2.2 + frameCount * 0.01 + c.puffSeed) * 0.5 + 0.5;
+      let px = c.x + cos(angle + c.puffSeed) * c.w * 0.34;
+      let py = c.y + sin(angle * 1.2 + c.puffSeed) * c.w * 0.16;
+      let sz = c.w * (0.38 + 0.22 * wobble);
+      ellipse(px, py, sz, sz * 0.85);
+    }
+
+    // extra tiny top puffs for extra fluff
+    let topPuffs = 5;
+    for (let i = 0; i < topPuffs; i++) {
+      let t = i / (topPuffs - 1);
+      let px = c.x + lerp(-c.w * 0.3, c.w * 0.3, t);
+      let py = c.y - c.w * 0.18 - sin(t * PI) * c.w * 0.14;
+      let sz = c.w * (0.28 + 0.1 * sin(t * PI));
+      ellipse(px, py, sz, sz * 0.85);
+    }
+
+    // core fill to smooth out gaps
+    fill(35, 18, 99, 98);
+    ellipse(c.x, c.y, c.w * 0.85, c.w * 0.48);
+
+    // rosy blush on the underside
+    fill(350, 30, 95, 35);
+    ellipse(c.x, c.y + c.w * 0.14, c.w * 0.65, c.w * 0.2);
+
+    // golden highlight on top, sun-facing side
+    fill(45, 35, 100, 55);
+    ellipse(c.x - c.w * 0.08, c.y - c.w * 0.14, c.w * 0.4, c.w * 0.22);
+  }
+}
+
+function spawnRainFromCursorClouds() {
+  // Only spawn drops from clouds near the cursor, and only while the cursor is moving
+  let moveDist = dist(mouseX, mouseY, prevMouse.x, prevMouse.y);
+  let isMoving = moveDist > 0.5;
+
+  for (let c of clouds) {
+    let d = dist(mouseX, mouseY, c.x, c.y);
+    let influenceRadius = c.w * 2.2;
+
+    if (d < influenceRadius) {
+      let proximity = 1 - d / influenceRadius; // 0 to 1
+      let intensity = isMoving ? map(moveDist, 0, 40, 0, 1, true) : 0.15;
+      let spawnChance = proximity * intensity;
+
+      if (random() < spawnChance * 0.9) {
+        let dropX = c.x + random(-c.w * 0.4, c.w * 0.4);
+        let dropY = c.y + random(0, c.w * 0.15);
+        drops.push({
+          x: dropX,
+          y: dropY,
+          vy: random(3, 6),
+          vx: random(-0.5, 0.5),
+          hue: random(360),
+          size: random(3, 7),
+          life: 255
+        });
+      }
+    }
+  }
+}
+
+function updateAndDrawDrops() {
+  noStroke();
+  for (let i = drops.length - 1; i >= 0; i--) {
+    let d = drops[i];
+    d.x += d.vx;
+    d.y += d.vy;
+    d.vy += 0.08; // gravity
+    d.hue = (d.hue + 1.5) % 360; // cycling rainbow color as it falls
+
+    fill(d.hue, 45, 100, 90);
+    ellipse(d.x, d.y, d.size, d.size * 1.6);
+
+    // small glow trail
+    fill(d.hue, 35, 100, 30);
+    ellipse(d.x, d.y - d.size * 0.8, d.size * 0.6, d.size);
+
+    if (d.y > height + 20) {
+      drops.splice(i, 1);
+    }
+  }
+
+  // cap drop count for performance
+  if (drops.length > 500) {
+    drops.splice(0, drops.length - 500);
+  }
+}
+
+function mouseMoved() {
+  // handled in spawnRainFromCursorClouds via prevMouse comparison
+}
+</script>
+</body>
+</html>
