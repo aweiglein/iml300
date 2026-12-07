@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Watched / Seen</title>
+<style>
+:root{--bg:#e8f1ec;--ink:#17302a;--mut:#4d6a60;--card:#fbfdfb;--ac:#6b2d5c;--acink:#fff;--line:#bcd0c5;--warn:#a8432f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101b17;--ink:#e2efe8;--mut:#95b3a6;--card:#182620;--ac:#d69bc8;--acink:#1b0f18;--line:#2e443b;--warn:#e8907a}}
+:root[data-theme="dark"]{--bg:#101b17;--ink:#e2efe8;--mut:#95b3a6;--card:#182620;--ac:#d69bc8;--acink:#1b0f18;--line:#2e443b;--warn:#e8907a}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+h1,h2{font-weight:600;line-height:1.25;margin:0 0 10px}
+h1{font-size:1.45rem}h2{font-size:1.25rem}
+p{margin:0 0 14px}
+.serif{font-family:Georgia,"Times New Roman",serif;line-height:1.6}
+button{font:inherit;cursor:pointer;border-radius:10px;padding:11px 16px;border:1px solid var(--ac);background:var(--ac);color:var(--acink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.tiny{font-size:.78rem;color:var(--mut);background:none;border:none;padding:6px 2px;text-decoration:underline;opacity:.55}
+input[type=text]{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin-bottom:10px}
+.hide{display:none}
+.reveal{opacity:0;transition:opacity 3.5s ease;font-size:1.15rem;margin-top:22px}
+.reveal.on{opacity:1}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 12px}
+.bar i{display:block;height:100%;width:0;background:var(--ac);transition:width .5s}
+.bar.risk i{background:var(--warn)}
+.who{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.who label{border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.who input:checked+span{font-weight:700}
+.log{min-height:1.5em;color:var(--mut);font-size:.95rem}
+.line{padding:10px 0;border-top:1px solid var(--line)}
+.hold{position:relative;overflow:hidden;width:100%;text-align:left}
+.hold i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(255,255,255,.28)}
+.hold span{position:relative}
+.wrong{color:var(--warn)}
+.foot{margin-top:26px;font-size:.8rem;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){.reveal,.bar i{transition:none}}
+</style></head><body><main>
+
+<section id="s0" class="card">
+  <h1>Glimpse would like to get to know you</h1>
+  <p>We use your activity to make things feel personal. It only takes a second, and it makes everything better.</p>
+  <div id="ask">
+    <div class="row"><button id="yes">Accept and continue</button><button class="tiny" id="no">No thanks</button></div>
+  </div>
+  <div id="why" class="hide">
+    <p id="whyq">Are you sure? Help us understand why.</p>
+    <input type="text" id="reason" aria-label="Your reason" placeholder="Tell us in a few words">
+    <button id="send" disabled>Send my answer</button>
+  </div>
+  <p id="noted" class="hide log"></p>
+  <div id="r0" class="reveal serif" aria-live="polite"></div>
+  <div class="row" style="margin-top:18px"><button id="go1" class="ghost hide">Keep going</button></div>
+</section>
+
+<section id="s1" class="card hide">
+  <h2>You can record back</h2>
+  <p>Some people answer being watched by watching back. Choose who is doing it.</p>
+  <div class="who" id="who"></div>
+  <button id="rec">Record back</button>
+  <p class="log" id="log" aria-live="polite">Nothing recorded yet.</p>
+  <div>Exposed to the public</div><div class="bar risk"><i id="b1"></i></div>
+  <div>Believed</div><div class="bar"><i id="b2"></i></div>
+  <p id="r1" class="serif hide"></p>
+  <button id="go2" class="ghost hide">Keep going</button>
+</section>
+
+<section id="s2" class="card hide">
+  <h2>Credit</h2>
+  <p>A made-up story: the Lantern Step, a dance invented in 1931. Here is who the internet says made it.</p>
+  <div class="line">Credited to: <b class="wrong" id="cr">Kai Devlin, in a 2014 trend report</b></div>
+  <div class="line">Shares of the wrong version: <b id="sh" class="wrong">0</b></div>
+  <p class="log">Correcting takes time. Hold each button until it fills.</p>
+  <div id="steps"></div>
+  <p id="r2" class="serif hide"></p>
+  <button id="go3" class="ghost hide">Keep going</button>
+</section>
+
+<section id="s3" class="card hide">
+  <p class="serif" style="font-size:1.2rem">What do you do when you are constantly watched, and no one sees you at all?</p>
+  <p class="serif">That is the question Sydette Harry ends on. This piece has no answer, and it gave you no way to opt out. Everything here was simulated. Nothing was recorded, and no one in it is real.</p>
+  <button id="again" class="ghost">Start over</button>
+  <p class="foot">Based on "Everyone Watches, Nobody Sees: How Black Women Disrupt Surveillance Theory" by Sydette Harry, Model View Culture, 2014.</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function show(n){for(let i=0;i<4;i++)$('s'+i).classList.toggle('hide',i!==n);scrollTo(0,0)}
+
+/* Scene 1: an ask you cannot refuse */
+let refusals=0;
+const prompts=["Are you sure? Help us understand why.","Thanks. One more detail so we can respect your choice.","Almost done. Tell us what we could do better."];
+$('no').onclick=()=>{$('ask').classList.add('hide');$('why').classList.remove('hide');$('noted').classList.add('hide');
+ $('whyq').textContent=prompts[Math.min(refusals,2)];$('reason').value='';$('send').disabled=true;$('reason').focus()};
+$('reason').oninput=e=>{$('send').disabled=e.target.value.trim().length<3};
+$('send').onclick=()=>{refusals++;$('why').classList.add('hide');$('ask').classList.remove('hide');
+ const n=$('noted');n.classList.remove('hide');n.textContent="Thanks. Your preference is saved for 24 hours, then we will ask again.";
+ if(refusals>=3){const r=$('r0');r.textContent="You were asked. You were never given a choice.";requestAnimationFrame(()=>r.classList.add('on'));$('go1').classList.remove('hide')}};
+$('yes').onclick=()=>{$('noted').classList.remove('hide');$('noted').textContent="Thanks for accepting. This choice cannot be undone from here.";$('go1').classList.remove('hide')};
+$('go1').onclick=()=>show(1);
+
+/* Scene 2: the cost of recording back */
+const people=[
+ {n:"A tenured professor with a public profile",risk:6,bel:22},
+ {n:"A graduate student with a small following",risk:11,bel:11},
+ {n:"A night-shift worker with no platform",risk:18,bel:4}];
+const gives=["your full name","the people you are connected to","where you were","a painful memory, in detail","where you work"];
+let pi=0,cnt=0,ex=0,bl=0;
+$('who').innerHTML=people.map((p,i)=>`<label><input type="radio" name="p" value="${i}" ${i?'':'checked'} class="hide"><span>${p.n}</span></label>`).join('');
+document.querySelectorAll('#who input').forEach(el=>el.onchange=()=>{pi=+el.value;cnt=ex=bl=0;draw();$('log').textContent="Nothing recorded yet.";$('r1').classList.add('hide');$('go2').classList.add('hide');$('rec').disabled=false});
+document.querySelectorAll('#who label').forEach(l=>l.onclick=()=>{l.querySelector('input').checked=true;l.querySelector('input').dispatchEvent(new Event('change'))});
+function draw(){$('b1').style.width=Math.min(100,ex)+'%';$('b2').style.width=Math.min(100,bl)+'%'}
+$('rec').onclick=()=>{
+ $('log').textContent="To be taken seriously, you had to share "+gives[cnt]+".";
+ ex+=people[pi].risk;bl+=people[pi].bel;cnt++;draw();
+ if(cnt>=gives.length){$('rec').disabled=true;const r=$('r1');r.classList.remove('hide');
+  r.textContent="Recording back is easiest for people who can afford to be seen. Everyone else pays more and is believed less.";$('go2').classList.remove('hide')}};
+$('go2').onclick=()=>{show(2);startShares()};
+
+/* Scene 3: erased in the edit */
+const fixes=[["Popularized by the 2009 revival","Credited to: the Lantern Step revival, 2009"],
+ ["Taught in a Chicago studio in 1948","Credited to: Marsh Studio, Chicago, 1948"],
+ ["Created by Ione Marsh in 1931","Credited to: Ione Marsh, who invented it in 1931"]];
+let done=0,shares=0,timer=null;
+function startShares(){clearInterval(timer);timer=setInterval(()=>{shares+=Math.ceil(Math.random()*37);$('sh').textContent=shares.toLocaleString()},180)}
+$('steps').innerHTML=fixes.map((f,i)=>`<button class="hold" data-i="${i}" ${i?'disabled':''} style="margin-bottom:8px"><i></i><span>Hold to restore: ${f[0]}</span></button>`).join('');
+document.querySelectorAll('.hold').forEach(b=>{
+ let t=null,st=0;const fill=b.querySelector('i'),dur=1200+600*(+b.dataset.i);
+ const stop=()=>{clearInterval(t);t=null;if(!b.dataset.ok)fill.style.width='0'};
+ const start=()=>{if(b.disabled||t||b.dataset.ok)return;st=Date.now();t=setInterval(()=>{const p=Math.min(1,(Date.now()-st)/dur);fill.style.width=p*100+'%';
+  if(p>=1){clearInterval(t);t=null;b.dataset.ok=1;const i=+b.dataset.i;done++;$('cr').textContent=fixes[i][1].replace('Credited to: ','');$('cr').classList.remove('wrong');
+   b.querySelector('span').textContent="Restored: "+fixes[i][0];
+   const nx=document.querySelector('.hold[data-i="'+(i+1)+'"]');if(nx)nx.disabled=false;
+   if(done===3){const r=$('r2');r.classList.remove('hide');r.textContent="The record is fixed. The wrong version has been shared "+shares.toLocaleString()+" times and is still spreading. It took you seconds of holding. It took the error none.";$('go3').classList.remove('hide')}}},30)};
+ b.onpointerdown=start;b.onpointerup=b.onpointerleave=stop;
+ b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();start()}};b.onkeyup=stop});
+$('go3').onclick=()=>{clearInterval(timer);show(3)};
+$('again').onclick=()=>location.reload();
+</script></body></html>
