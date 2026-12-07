@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>What Remains: after Unerasable Characters III</title>
+<style>
+:root{--bg:#000;--ink:#ece8e1;--mute:#5d6168;--void:#17181a;--glow:rgba(236,232,225,.55);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--ink:#ece8e1}}
+:root[data-theme="dark"]{--bg:#000;--ink:#ece8e1}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:17px/1.7 "Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif CJK SC","Songti SC",Georgia,serif;min-height:100%}
+#intro{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;justify-content:center;padding:8vh 7vw;gap:1.2rem;transition:opacity 1.6s}
+#intro.gone{opacity:0;pointer-events:none}
+#intro h1{font-weight:400;font-size:clamp(2rem,6vw,4.2rem);line-height:1.05;margin:0;letter-spacing:-.01em;max-width:14ch}
+#intro p{max-width:46ch;margin:0;color:#b9b5ae}
+#intro button{align-self:flex-start;background:none;border:1px solid var(--mute);color:var(--ink);font:inherit;padding:.55rem 1.3rem;cursor:pointer;margin-top:.6rem}
+#intro button:hover,#intro button:focus-visible{border-color:var(--ink);outline:none}
+header{padding:9vh 7vw 3vh;max-width:60rem}
+header h2{font-weight:400;font-size:1rem;margin:0;color:#b9b5ae}
+#count{color:var(--mute);font-size:.9rem;margin-top:.3rem}
+main{padding:0 7vw 30vh;max-width:60rem}
+.post{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .9rem;padding:.7rem 0;border-top:1px solid #0f0f10}
+.ts{font:.74rem/1 ui-monospace,Menlo,monospace;color:var(--mute);filter:blur(3.2px);transition:filter .6s;min-width:7.5rem}
+.post:hover .ts{filter:blur(1.1px)}
+.txt{display:inline;flex:1 1 14rem;word-break:break-all}
+.b{display:inline-block;height:.95em;background:var(--void);margin-right:.25em;vertical-align:-.1em;border-radius:1px}
+.p{display:inline-block;color:var(--ink);cursor:default;transition:text-shadow .25s,transform .25s;padding:0 .12em;margin-right:.18em}
+.p:hover,.p.on{text-shadow:0 0 14px var(--glow),0 0 2px var(--ink);transform:translateY(-2px) scale(1.5)}
+.l.x{color:transparent;background:var(--void);border-radius:1px}
+.l{transition:color 1.2s,background 1.2s}
+.mine .ts{filter:none;color:#b9b5ae}
+#bar{position:fixed;left:0;right:0;bottom:0;padding:1rem 7vw calc(1rem + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,var(--bg) 40%);z-index:3}
+#bar div{max-width:60rem;margin:0 auto 0 0}
+#say{width:100%;background:none;border:0;border-bottom:1px solid var(--mute);color:var(--ink);font:inherit;padding:.5rem 0;outline:none}
+#say:focus{border-color:var(--ink)}
+#say::placeholder{color:var(--mute)}
+#note{font-size:.78rem;color:var(--mute);margin:.4rem 0 0}
+a{color:#b9b5ae}
+footer{padding:0 7vw 40vh;max-width:60rem;color:var(--mute);font-size:.85rem}
+@media (prefers-reduced-motion:reduce){.p,.ts,.l,#intro{transition:none}.p:hover,.p.on{transform:none}}
+</style>
+</head>
+<body>
+<section id="intro">
+  <h1>What remains when the words are gone</h1>
+  <p>Between December 2019 and February 2020, researchers found 2,104 censored Weibo posts about the COVID-19 outbreak. Winnie Soon's <i>Unerasable Characters III</i> shows them with every word blacked out. Only the punctuation, emoji and blurred timestamps survive.</p>
+  <p>This page is a small response to that work. Every post below is invented. Point at a pause to hear it. Then write something of your own and watch it go.</p>
+  <button id="enter">Enter with sound</button>
+</section>
+
+<header>
+  <h2>2,104 erased posts · Dec 1 2019 – Feb 27 2020</h2>
+  <div id="count"></div>
+</header>
+<main id="field" aria-label="Erased posts. Only punctuation and emoji remain."></main>
+<footer>
+  Based on <a href="https://www.siusoon.net/projects/unerasablecharacters-iii">Unerasable Characters III</a> by Winnie Soon (2021), which uses data from the Weiboscope project and COVID-19 Weibo data by King-wa Fu and Yuner Zhu. This page uses none of that data. Its posts are random shapes, and the real work is at <a href="https://thenewriver.us/775-2/">The New River</a>.
+</footer>
+
+<div id="bar"><div>
+  <input id="say" type="text" maxlength="140" autocomplete="off" placeholder="Say something, then press Enter. Keep your punctuation." aria-label="Write a post">
+  <p id="note"></p>
+</div></div>
+
+<script>
+(function(){
+  var field=document.getElementById('field'),count=document.getElementById('count'),say=document.getElementById('say'),note=document.getElementById('note');
+  var P=['，','。','！','？','…','、','；','：','——','(',')','"','…','!','?',',','.','😷','🕯️','🤐','🕊️','🙏','😔','💔','✊','🫥'];
+  var TOTAL=2104,shown=0,actx=null,mine=0;
+  function rnd(a,b){return a+Math.floor(Math.random()*(b-a+1))}
+  function pick(a){return a[rnd(0,a.length-1)]}
+  function stamp(){
+    var d=new Date(Date.UTC(2019,11,1)+Math.random()*88*864e5);
+    var m=String(d.getUTCMonth()+1).padStart(2,'0'),dd=String(d.getUTCDate()).padStart(2,'0');
+    return d.getUTCFullYear()+'-'+m+'-'+dd+' '+rnd(0,23)+':'+rnd(0,5)+'·';
+  }
+  function punct(c){var s=document.createElement('span');s.className='p';s.textContent=c;return s}
+  function post(){
+    var r=document.createElement('div');r.className='post';
+    var t=document.createElement('span');t.className='ts';t.textContent=stamp();
+    var x=document.createElement('span');x.className='txt';
+    var n=rnd(2,8);
+    for(var i=0;i<n;i++){
+      var b=document.createElement('span');b.className='b';b.style.width=rnd(2,9)*0.9+'em';x.appendChild(b);
+      if(Math.random()<.72||i==n-1)x.appendChild(punct(pick(P)));
+    }
+    r.appendChild(t);r.appendChild(x);return r;
+  }
+  function more(k){
+    var f=document.createDocumentFragment();
+    for(var i=0;i<k&&shown<TOTAL;i++,shown++)f.appendChild(post());
+    field.appendChild(f);
+    count.textContent=shown.toLocaleString()+' of 2,104 shown. Scroll to keep going.';
+    if(shown>=TOTAL)count.textContent='All 2,104 shown. There were about 1.2 million outbreak-related posts. This is 1.7 in every 1,000.';
+  }
+  more(40);
+  var s=document.createElement('div');s.style.height='1px';field.after(s);
+  new IntersectionObserver(function(e){if(e[0].isIntersecting)more(40)},{rootMargin:'600px'}).observe(s);
+
+  function tone(c){
+    if(!actx)return;
+    var cp=c.codePointAt(0),sc=[0,2,4,7,9],semi=sc[cp%5]+12*(cp%3);
+    var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+    o.type='sine';o.frequency.value=196*Math.pow(2,semi/12);
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.05,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+1.8);
+    o.connect(g);g.connect(actx.destination);o.start(t);o.stop(t+1.9);
+  }
+  field.addEventListener('pointerover',function(e){if(e.target.classList.contains('p'))tone(e.target.textContent)});
+  field.addEventListener('click',function(e){var p=e.target;if(p.classList.contains('p')){tone(p.textContent);p.classList.add('on');setTimeout(function(){p.classList.remove('on')},500)}});
+
+  document.getElementById('enter').addEventListener('click',function(){
+    try{actx=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+    document.getElementById('intro').classList.add('gone');
+  });
+
+  var keep=/[\p{P}\p{S}\p{Extended_Pictographic}]/u;
+  say.addEventListener('keydown',function(e){
+    if(e.key!=='Enter')return;
+    var v=say.value.trim();if(!v)return;
+    say.value='';
+    var r=document.createElement('div');r.className='post mine';
+    var t=document.createElement('span');t.className='ts';t.textContent='now';
+    var x=document.createElement('span');x.className='txt';
+    var letters=[];
+    Array.from(v).forEach(function(ch){
+      if(keep.test(ch)){x.appendChild(punct(ch))}
+      else{var l=document.createElement('span');l.className='l';l.textContent=ch;x.appendChild(l);if(ch.trim())letters.push(l)}
+    });
+    r.appendChild(t);r.appendChild(x);field.insertBefore(r,field.firstChild);
+    window.scrollTo({top:0,behavior:'smooth'});
+    mine++;note.textContent='';
+    var i=0;
+    setTimeout(function go(){
+      if(i<letters.length){letters[Math.floor(Math.random()*letters.length)].classList.add('x');letters.forEach(function(l,k){if(k<=i*1.0&&Math.random()<.5)l.classList.add('x')});i++;setTimeout(go,70)}
+      else{letters.forEach(function(l){l.classList.add('x')});t.textContent=stamp();note.textContent=mine+(mine===1?' post':' posts')+' erased. Point at what is left.'}
+    },1800);
+  });
+})();
+</script>
+</body>
+</html>
