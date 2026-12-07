@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>vibe code, nonviolently</title>
+<style>
+:root{--bg:#f4f0e6;--fg:#2a2a22;--mute:#6b6a5c;--card:#fbf8f0;--line:#d8d2c0;--acc:#4f7a4a;--code:#ebe6d6;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#171a15;--fg:#e6e3d6;--mute:#9a9887;--card:#1f231c;--line:#33382d;--acc:#8fc088;--code:#12150f}}
+:root[data-theme="dark"]{--bg:#171a15;--fg:#e6e3d6;--mute:#9a9887;--card:#1f231c;--line:#33382d;--acc:#8fc088;--code:#12150f}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font:400 clamp(28px,6vw,44px)/1.1 Georgia,"Times New Roman",serif;margin:0 0 8px}
+h2{font:400 22px Georgia,serif;margin:36px 0 10px}
+p{margin:0 0 12px}.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=text]{flex:1;min-width:180px;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:8px 13px;border-radius:999px}
+button:hover,button.on{border-color:var(--acc);color:var(--acc)}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+canvas{width:100%;aspect-ratio:3/2;border-radius:12px;display:block;background:#111}
+textarea{width:100%;min-height:290px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--code);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:12px;resize:vertical;tab-size:2}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:720px){.grid{grid-template-columns:1fr}}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px}
+.tabs button{white-space:nowrap}
+.q{margin:0 0 10px;padding-left:12px;border-left:3px solid var(--line)}
+.here{color:var(--acc);font-size:14px}
+#status{min-height:1.6em;font-size:14px;color:var(--mute)}
+footer{margin-top:40px;font-size:14px;color:var(--mute)}
+</style>
+</head>
+<body>
+<main>
+<h1>vibe code, nonviolently</h1>
+<p>Type a feeling in a few words. A small sketch grows from it, and its code stays open for you to read, change, and take with you.</p>
+<p class="mute">This page is built around “how to write non violent creative code,” a work-in-progress set of prompts from the 2019 p5.js Contributors' Conference. There, “violence” means anything that keeps us from the earth, from ourselves, and from each other. The five sections below follow the document's five headings, and each notes how this page tries to respond.</p>
+
+<div class="card" style="margin-top:20px">
+  <div class="row">
+    <input type="text" id="vibe" value="moss after rain" aria-label="Describe a vibe" maxlength="60">
+    <button id="go">grow it</button>
+  </div>
+  <div class="row" style="margin-top:10px" id="chips"></div>
+</div>
+
+<div class="grid" style="margin-top:16px">
+  <div>
+    <canvas id="cv" width="600" height="400" aria-label="Generated sketch"></canvas>
+    <div class="row" style="margin-top:10px">
+      <button id="rest" aria-pressed="false">rest the sketch</button>
+    </div>
+  </div>
+  <div>
+    <textarea id="code" spellcheck="false" aria-label="Sketch code, editable"></textarea>
+    <div class="row" style="margin-top:10px">
+      <button id="run">run my edits</button>
+      <button id="copy">copy code</button>
+      <button id="leave">step away</button>
+    </div>
+    <div id="status" role="status"></div>
+  </div>
+</div>
+
+<h2>the five sections of the reading</h2>
+<div class="card">
+  <div class="tabs" id="tabs"></div>
+  <div id="panel"></div>
+</div>
+
+<footer>
+  <p>This page doesn't ask you to sign in, agree to terms, or share anything, and it doesn't save what you type. It's an interpretation of the reading, not an official companion.</p>
+  <p>Guidelines by Qianqian Ye, Guillermo Montecinos, Lauren McCarthy, Yasheng She, Xin Xin and Kate Hollenbach, with the global + access tracks of the 2019 p5.js Contributors' Conference.</p>
+</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const WORDS={moss:[110,26,.2],rain:[200,40,.5],ember:[15,18,.35],dusk:[270,22,.15],tide:[190,30,.4],bloom:[330,20,.25],static:[0,60,1.2],river:[205,28,.45],ash:[30,10,.1],sun:[45,16,.3],night:[240,18,.12],fog:[210,12,.1],storm:[225,50,1],moon:[250,14,.15],fern:[135,24,.22],clay:[20,14,.18]};
+const CHIPS=['moss after rain','slow ember','tide at dusk','quiet fog','small bloom'];
+function hash(s){let h=2166136261;for(const c of s){h^=c.charCodeAt(0);h=Math.imul(h,16777619)}return h>>>0}
+function params(v){
+  const ws=v.toLowerCase().split(/[^a-z]+/).filter(Boolean);
+  let hue=0,n=0,sp=0,k=0;
+  for(const w of ws){const e=WORDS[w];if(e){hue+=e[0];n+=e[1];sp+=e[2];k++}}
+  const h=hash(v.toLowerCase()||'x');
+  if(!k){hue=h%360;n=10+(h>>8)%30;sp=.1+((h>>16)%50)/100;k=1}
+  return{hue:Math.round(hue/k),count:Math.round(n/k)+6,speed:+(sp/k).toFixed(2),style:(h>>4)%2?'lines':'drift',vibe:v.trim()||'quiet'};
+}
+function codeFor(p){
+const head=`// vibe: "${p.vibe}"
+// A tiny sketch. Every line is meant to be read, questioned and changed.
+const count = ${p.count};  // how many things live here (more is not better)
+const hue   = ${p.hue};  // colour family, 0 to 360
+const speed = ${p.speed};  // slow is allowed
+`;
+if(p.style==='lines')return head+`
+function draw(ctx, w, h, t) {
+  ctx.fillStyle = 'hsl(' + hue + ' 25% 9%)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.lineWidth = 2;
+  for (let i = 0; i < count; i++) {
+    const y0 = (i + 1) * h / (count + 1);
+    ctx.strokeStyle = 'hsla(' + (hue + i * 2) + ' 45% 65% / 0.55)';
+    ctx.beginPath();
+    for (let x = 0; x <= w; x += 12) {
+      const y = y0 + Math.sin(x * 0.01 + t * speed + i * 0.4) * 14;
+      x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+  }
+}`;
+return head+`
+function draw(ctx, w, h, t) {
+  ctx.fillStyle = 'hsl(' + hue + ' 25% 9%)';
+  ctx.fillRect(0, 0, w, h);
+  for (let i = 0; i < count; i++) {
+    const x = w * (0.5 + 0.42 * Math.sin(t * speed + i * 1.7));
+    const y = h * (0.5 + 0.38 * Math.cos(t * speed * 0.8 + i * 2.3));
+    const r = 10 + (i % 5) * 7;
+    ctx.fillStyle = 'hsla(' + (hue + i * 3) + ' 45% 62% / 0.45)';
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}`;}
+let drawFn=null,resting=false,last=0,t0=performance.now(),err='';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function compile(src){
+  try{drawFn=new Function(src+'\nreturn draw;')();err='';return true}
+  catch(e){err=String(e.message||e);return false}
+}
+function say(m){$('status').textContent=m}
+function grow(){
+  const p=params($('vibe').value);
+  const src=codeFor(p);$('code').value=src;
+  if(compile(src))say('Grown from “'+p.vibe+'”. Edit anything on the right.');
+  else say('This page can’t run live edits here, but the code is yours to copy and run anywhere.');
+  frame(performance.now(),true);
+}
+function frame(now,force){
+  if(!drawFn)return;
+  if(!force&&(resting||document.hidden||reduce))return;
+  try{drawFn(ctx,cv.width,cv.height,(now-t0)/1000)}catch(e){drawFn=null;say('Your edit hit a snag: '+e.message+'. Nothing is lost; fix it and run again.')}
+}
+function loop(now){
+  requestAnimationFrame(loop);
+  if(now-last<80)return;last=now;frame(now);
+}
+requestAnimationFrame(loop);
+$('go').onclick=grow;
+$('vibe').onkeydown=e=>{if(e.key==='Enter')grow()};
+$('run').onclick=()=>{if(compile($('code').value)){say('Running your version.');frame(performance.now(),true)}else say(err?'Couldn’t run that: '+err:'')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);say('Copied. It’s yours now, no strings.')}catch(e){$('code').select();say('Select and copy it by hand; your browser blocked the clipboard.')}};
+$('rest').onclick=function(){resting=!resting;this.setAttribute('aria-pressed',resting);this.textContent=resting?'wake the sketch':'rest the sketch';this.classList.toggle('on',resting);say(resting?'Resting. Nothing is drawing, nothing is spending energy.':'Awake again, at a gentle pace.')};
+$('leave').onclick=()=>{
+  resting=true;drawFn=null;ctx.fillStyle='#111';ctx.fillRect(0,0,cv.width,cv.height);
+  say('You can leave any time and come back without penalty. Nothing was kept, so copy the code first if you want it. Press “grow it” whenever you’d like to return.');
+  $('vibe').value='';
+  $('rest').textContent='wake the sketch';
+};
+CHIPS.forEach(c=>{const b=document.createElement('button');b.textContent=c;b.onclick=()=>{$('vibe').value=c;resting=false;$('rest').textContent='rest the sketch';grow()};$('chips').append(b)});
+
+const P=[
+['honor the land',
+ ['Who lives here, and who is your audience? Are they the same people?','Are you on occupied land? Who is the Indigenous population where you are?','What material space and waste does your work create?','Servers, data centers, cables, mines, factories: where could you loosen those ties?','What is lost when a place is reduced to data? How does it feel there?'],
+ 'The sketch is small, runs at a low frame rate, and stops when you rest it. It can’t answer the first two questions, though. Those are yours to look up.'],
+['honor the body',
+ ['Coding looks leisurely but costs posture, wrists, and eyes. Take breaks, drink water, and treat your body’s signals as data.','Whose bodies contributed to your work (the person who answered on Stack Overflow, the font maker, whoever assembled your computer)? Are they visible?','Does your work respect that some people won’t want to be photographed, recorded, scanned, or touched?'],
+ 'After 20 minutes the page offers a quiet reminder to take a break. It has no camera, no microphone, and no streaks.'],
+['honor the small',
+ ['Does your project need to scale? What would specificity give it?','Growth can be one design principle among many, not the goal.','Can you share on a big platform without working for that platform?'],
+ 'There is one canvas and a handful of shapes. “count” is a setting you choose, not a metric.'],
+['honor the people',
+ ['Does taking part require agreeing to someone else’s terms of service? Who controls them?','If you store anything about others’ data, interactions, or bodies, how do you keep it safe?','Notice words like “mining.” Can your relationship to data be exploring rather than exploiting?','Does your code or toolkit support structures of violence?','How can someone stop, take something with them, and come back later without penalty? What happens to what they leave behind?','Does your design copy slot-machine patterns that echo addiction?'],
+ 'There are no accounts or terms to agree to. “Copy code” lets you take your work, “step away” clears the page, and nothing nudges you to return.'],
+['honor the exchange',
+ ['How can your work put community and relationship first?','Respect wisdom in all its forms: new participants always bring another expertise.','Is your code so hard to read that others can’t learn from it or join in? Is that on purpose?'],
+ 'The code is plain and commented, with no framework hiding it, and you can edit it right there.']
+];
+const tabs=$('tabs'),panel=$('panel');
+function show(i){
+  [...tabs.children].forEach((b,j)=>b.classList.toggle('on',i===j));
+  const[,qs,here]=P[i];
+  panel.innerHTML='';
+  qs.forEach(q=>{const e=document.createElement('p');e.className='q';e.textContent=q;panel.append(e)});
+  const h=document.createElement('p');h.className='here';h.textContent='On this page: '+here;panel.append(h);
+}
+P.forEach((p,i)=>{const b=document.createElement('button');b.textContent=p[0];b.onclick=()=>show(i);tabs.append(b)});
+show(0);
+
+setTimeout(()=>say('You’ve been here a while. Water, a stretch, and some far-away looking might be welcome.'),20*60*1000);
+grow();
+</script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Alt Text Studio</title>
+<style>
+:root{--bg:#0a1a6b;--ink:#fff;--soft:#c9d3ff;--panel:#0e2290;--yellow:#ffff4d;--green:#b6e04a;--tomato:#ff7a5c;--cyan:#5ff2ff;--fuchsia:#ff6bff;--pink:#ffb6c8;--peru:#e0a050;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eef2ff;--ink:#0a1a6b;--soft:#33407f;--panel:#fff;--yellow:#7a6a00;--green:#3f6b00;--tomato:#b0301a;--cyan:#006a7a;--fuchsia:#8a1a8a;--pink:#a81f4a;--peru:#8a5412}}
+:root[data-mono="1"]{--bg:#000;--ink:#fff;--soft:#ddd;--panel:#000;--yellow:#fff;--green:#fff;--tomato:#fff;--cyan:#fff;--fuchsia:#fff;--pink:#fff;--peru:#fff}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:20px/1.55 "Times New Roman",Times,serif;padding:0 16px 64px}
+main{max-width:760px;margin:0 auto}
+h1{font-size:clamp(2.4rem,9vw,4.6rem);line-height:1;text-align:center;margin:40px 0 8px;font-weight:400;letter-spacing:-.01em}
+.flowers{text-align:center;font-size:1.6rem;letter-spacing:.4em;color:var(--fuchsia)}
+.lede{text-align:center;color:var(--soft);max-width:34em;margin:12px auto 24px}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-bottom:24px}
+button,.tog{font:inherit;color:var(--ink);background:transparent;border:2px solid var(--c,var(--ink));padding:6px 14px;cursor:pointer;border-radius:0}
+button:hover{background:var(--c,var(--ink));color:var(--bg)}
+button[aria-pressed="true"]{background:var(--c,var(--ink));color:var(--bg)}
+:focus-visible{outline:3px solid var(--cyan);outline-offset:2px}
+.stage{border:3px dotted var(--c);padding:18px;background:var(--panel)}
+figure{margin:0;position:relative}
+figure svg{width:100%;height:auto;display:block;border:2px solid var(--c)}
+.tester{position:absolute;left:0;right:0;bottom:0;background:#000;color:#fff;font:15px/1.4 monospace;padding:8px 10px;display:none;border:2px solid var(--c)}
+.tester.on{display:block}
+h2{font-weight:400;font-size:1.7rem;margin:20px 0 4px;color:var(--c)}
+h2::before{content:"✿ "}
+.prompt{margin:0 0 12px;color:var(--soft)}
+textarea{width:100%;min-height:96px;font:inherit;background:var(--bg);color:var(--ink);border:2px solid var(--c);padding:10px;resize:vertical}
+.meta{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:8px 0;color:var(--soft);font-size:.9rem}
+.meter{height:8px;background:var(--bg);border:1px solid var(--c);margin:6px 0}
+.meter i{display:block;height:100%;width:0;background:var(--c);transition:width .2s}
+.note{min-height:3em;margin:6px 0 12px}
+.code{font:15px/1.4 monospace;background:#000;color:#fff;padding:10px;overflow-x:auto;white-space:pre-wrap;word-break:break-word;margin:10px 0}
+.min{color:var(--soft);font-style:italic}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+section.book{margin-top:36px;border:3px dotted var(--pink);padding:18px}
+section.book h2{color:var(--pink)}
+ol{padding-left:1.2em}
+li{margin:0 0 14px}
+li small{display:block;color:var(--soft)}
+footer{margin-top:40px;color:var(--soft);font-size:.95rem;text-align:center}
+a{color:var(--cyan)}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="flowers" aria-hidden="true">✿ ❁ ❀ ✿ ❁ ❀ ✿</div>
+<h1>Alt Text Studio</h1>
+<p class="lede">Alt text is how an image reaches someone who can’t see it. Treat it as an invitation, not a chore. Write for each image below, then listen to what you made.</p>
+<div class="bar">
+<button id="tabs0" style="--c:var(--yellow)" aria-pressed="true">1 Language</button>
+<button id="tabs1" style="--c:var(--cyan)" aria-pressed="false">2 Economy</button>
+<button id="tabs2" style="--c:var(--fuchsia)" aria-pressed="false">3 Experiment</button>
+</div>
+</header>
+
+<div class="stage" id="stage">
+<figure id="fig"><div id="art"></div><div class="tester" id="tester" aria-hidden="true"></div></figure>
+<h2 id="title"></h2>
+<p class="prompt" id="prompt"></p>
+<label for="alt" class="sr">Your alt text</label>
+<textarea id="alt" placeholder="Write what you want someone to know about this image…"></textarea>
+<div class="meter" aria-hidden="true"><i id="fill"></i></div>
+<div class="meta"><span id="count">0 words, 0 sentences</span><span class="min" id="min"></span></div>
+<p class="note" id="note" aria-live="polite"></p>
+<div class="row">
+<button id="hear" style="--c:var(--green)">Hear it</button>
+<button id="code" style="--c:var(--tomato)" aria-pressed="false">Show the code</button>
+<button id="hover" style="--c:var(--cyan)" aria-pressed="false">Hover tester</button>
+<button id="keep" style="--c:var(--pink)">Add to my anthology</button>
+</div>
+<div class="code" id="codebox" hidden></div>
+</div>
+
+<section class="book" aria-labelledby="bk">
+<h2 id="bk">My anthology</h2>
+<p class="prompt" id="empty">Nothing here yet. Poems you keep appear on this page.</p>
+<ol id="list"></ol>
+<div class="row"><button id="copy" style="--c:var(--pink)">Copy all</button><span id="status" role="status" aria-live="polite"></span></div>
+</section>
+
+<footer>
+<div class="bar"><button id="mono" style="--c:var(--ink)" aria-pressed="false">Colors off</button></div>
+<p>Inspired by <a href="https://alt-text-as-poetry.net/index.html">Alt Text as Poetry</a> by Bojana Coklyat and Finnegan Shannon, with design by Laurel Schwulst and Taichi Aritomo. Their workbook goes much deeper, and this page is only a small sketch of three of its ideas. Disabled people have shaped this practice for a long time, so read and hire them.</p>
+</footer>
+</main>
+
+<script>
+(function(){
+var rounds=[
+{c:'--yellow',title:'Attention to language',prompt:'What words are you choosing, and what do they carry? Pick a tone that meets the image instead of flattening it.',min:'Minimum effort: “Hat with flowers.”',
+svg:'<svg viewBox="0 0 300 200" role="img"><rect width="300" height="200" fill="#2a2f6a"/><rect y="150" width="300" height="50" fill="#3b2f2f"/><ellipse cx="150" cy="128" rx="108" ry="20" fill="#0d0d0d"/><path d="M82 128Q88 52 150 48Q212 52 218 128Z" fill="#181818"/><circle cx="120" cy="92" r="9" fill="#ff6bff"/><circle cx="150" cy="75" r="9" fill="#ffff4d"/><circle cx="182" cy="94" r="9" fill="#5ff2ff"/><circle cx="135" cy="112" r="8" fill="#ff7a5c"/><circle cx="168" cy="115" r="8" fill="#b6e04a"/><circle cx="104" cy="116" r="7" fill="#ffb6c8"/><circle cx="198" cy="118" r="7" fill="#e0a050"/><path d="M60 172h60v-6H60zM210 172h40v-6h-40z" fill="#555"/></svg>'},
+{c:'--cyan',title:'Word economy',prompt:'Tell it in one or two sentences. Then try cutting it in half. What survives?',min:'Minimum effort: “Jellyfish in the ocean.”',
+svg:'<svg viewBox="0 0 300 200" role="img"><rect width="300" height="200" fill="#0b2a7f"/><g fill="rgba(190,245,255,.55)"><ellipse cx="100" cy="70" rx="42" ry="30"/><ellipse cx="205" cy="105" rx="30" ry="22"/><ellipse cx="160" cy="40" rx="18" ry="13"/></g><g stroke="rgba(190,245,255,.7)" stroke-width="3" fill="none" stroke-linecap="round"><path d="M70 98q-8 30 4 55M90 100q6 30-4 62M112 100q-6 30 6 58M130 96q8 28-2 52"/><path d="M190 122q-6 26 3 44M206 126q6 24-2 46M220 120q-4 22 4 40"/></g><g fill="#ff6bff"><circle cx="40" cy="30" r="4"/><circle cx="250" cy="45" r="4"/><circle cx="260" cy="160" r="4"/></g><g fill="#ffff4d"><circle cx="30" cy="150" r="4"/><circle cx="140" cy="175" r="4"/></g></svg>'},
+{c:'--fuchsia',title:'Experimental spirit',prompt:'Try something playful that is still useful. Borrow a different voice, a surprising verb, or the sound this window would make.',min:'Minimum effort: “Window at night.”',
+svg:'<svg viewBox="0 0 300 200" role="img"><rect width="300" height="200" fill="#10143d"/><g fill="#1c2260"><rect x="30" y="20" width="60" height="70"/><rect x="110" y="20" width="60" height="70"/><rect x="190" y="20" width="60" height="70"/><rect x="30" y="110" width="60" height="70"/><rect x="190" y="110" width="60" height="70"/></g><rect x="110" y="110" width="60" height="70" fill="#ffe066"/><path d="M140 110v70M110 145h60" stroke="#c99a1e" stroke-width="3"/><rect x="118" y="165" width="22" height="15" fill="#a0522d"/><path d="M129 165q-10-22 0-32M129 165q12-16 10-30" stroke="#3f9c3f" stroke-width="4" fill="none"/><circle cx="270" cy="30" r="12" fill="#fff6d0"/></svg>'}
+];
+var $=function(i){return document.getElementById(i)};
+var cur=0,drafts=['','',''],kept=[];
+function words(t){return t.trim()?t.trim().split(/\s+/).length:0}
+function sents(t){var m=t.match(/[.!?]+(\s|$)/g);return m?m.length:(t.trim()?1:0)}
+function render(){
+var r=rounds[cur];
+document.getElementById('stage').style.setProperty('--c','var('+r.c+')');
+$('art').innerHTML=r.svg;
+$('title').textContent=r.title;
+$('prompt').textContent=r.prompt;
+$('min').textContent=r.min;
+$('alt').value=drafts[cur];
+for(var i=0;i<3;i++)$('tabs'+i).setAttribute('aria-pressed',i===cur);
+update();
+}
+function update(){
+var t=$('alt').value,w=words(t),s=sents(t);
+drafts[cur]=t;
+$('count').textContent=w+' word'+(w===1?'':'s')+', '+s+' sentence'+(s===1?'':'s');
+$('fill').style.width=Math.min(w/40,1)*100+'%';
+var n='';
+if(!w)n='Start anywhere. Say the thing you’d most want a friend to know.';
+else if(/^\s*(an? )?(image|picture|photo|photograph|graphic) of/i.test(t))n='A screen reader already announces that this is an image, so you can begin with what’s in it.';
+else if(w>45||s>3)n='That’s a long one. Which words are doing the work? Try keeping only those.';
+else if(w<4)n='Very spare. Does it still welcome someone in?';
+else n='Good length. Read it aloud and listen for the tone: does it match the image?';
+$('note').textContent=n;
+var a=t.trim()||'(no alt text yet)';
+$('codebox').textContent='<img src="'+['hat','jellyfish','window'][cur]+'.jpg" alt="'+a.replace(/"/g,'&quot;')+'">';
+var svg=$('art').querySelector('svg');
+if(svg)svg.setAttribute('aria-label',t.trim()||'Image with no alt text');
+$('tester').textContent='alt="'+(t.trim()||'')+'"';
+}
+for(var i=0;i<3;i++)(function(i){$('tabs'+i).onclick=function(){cur=i;render()}})(i);
+$('alt').addEventListener('input',update);
+$('hear').onclick=function(){
+try{var t=$('alt').value.trim();if(!t){$('note').textContent='Write something first, then I’ll read it aloud.';return}
+speechSynthesis.cancel();var u=new SpeechSynthesisUtterance('Image. '+t);u.rate=.95;speechSynthesis.speak(u)}catch(e){$('note').textContent='Your browser can’t read aloud here. Try your device’s screen reader.'}
+};
+$('code').onclick=function(){var b=$('codebox'),on=b.hidden;b.hidden=!on;this.setAttribute('aria-pressed',on)};
+$('hover').onclick=function(){var on=$('tester').classList.toggle('on');this.setAttribute('aria-pressed',on)};
+function drawList(){
+var l=$('list');l.innerHTML='';
+$('empty').hidden=kept.length>0;
+kept.forEach(function(k){var li=document.createElement('li');li.textContent=k.text;var s=document.createElement('small');s.textContent=k.title;li.appendChild(s);l.appendChild(li)});
+}
+$('keep').onclick=function(){
+var t=$('alt').value.trim();
+if(!t){$('note').textContent='Write something first, then add it.';return}
+kept.push({text:t,title:rounds[cur].title});drawList();
+$('status').textContent='Added to your anthology.';
+};
+$('copy').onclick=function(){
+if(!kept.length){$('status').textContent='Nothing to copy yet.';return}
+var out=kept.map(function(k){return k.text}).join('\n\n');
+try{navigator.clipboard.writeText(out).then(function(){$('status').textContent='Copied.'},function(){$('status').textContent='Copy was blocked. Select the text above instead.'})}catch(e){$('status').textContent='Copy was blocked. Select the text above instead.'}
+};
+$('mono').onclick=function(){var on=this.getAttribute('aria-pressed')!=='true';this.setAttribute('aria-pressed',on);document.documentElement.setAttribute('data-mono',on?'1':'0')};
+render();drawList();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the cost of nice — a consent design experiment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F5F5F2;
+    --ink:#141414;
+    --ink-soft:#6B685F;
+    --line:#DEDAD0;
+    --friendly-accent:#FF5C7A;
+    --friendly-accent-soft:#FFE7EC;
+    --raw-accent:#2255CC;
+    --raw-accent-soft:#E7EDF8;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  #app{max-width:600px;margin:0 auto;padding:64px 24px 96px;}
+
+  header{margin-bottom:8px;}
+  .eyebrow{font-size:13px;color:var(--ink-soft);margin:0 0 16px;}
+  h1{font-size:34px;line-height:1.15;margin:0 0 14px;font-weight:700;}
+  .sub{font-size:16px;line-height:1.6;color:var(--ink-soft);margin:0;max-width:46ch;}
+
+  .toggle-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:40px 0 16px;flex-wrap:wrap;}
+  .toggle{display:inline-flex;border:1px solid var(--line);}
+  .toggle button{border:none;background:none;padding:10px 18px;font-size:14px;cursor:pointer;color:var(--ink-soft);}
+
+  .mode-friendly .toggle{border-radius:999px;overflow:hidden;}
+  .mode-friendly .toggle button.active{background:var(--friendly-accent);color:#fff;font-weight:700;}
+
+  .mode-raw .toggle{border-radius:0;border-color:var(--ink);}
+  .mode-raw .toggle button{font-family:'IBM Plex Mono',monospace;}
+  .mode-raw .toggle button.active{background:var(--ink);color:var(--bg);}
+
+  .ticker{display:flex;justify-content:space-between;font-size:13px;color:var(--ink-soft);margin-bottom:28px;}
+  .mode-raw .ticker{font-family:'IBM Plex Mono',monospace;}
+
+  .card{padding:36px 32px;border:1px solid var(--line);}
+  .mode-friendly .card{border-radius:22px;background:var(--friendly-accent-soft);border-color:transparent;}
+  .mode-raw .card{border-radius:0;background:#fff;border-color:var(--ink);}
+
+  .step-title{font-size:26px;margin:0 0 12px;}
+  .mode-friendly .step-title{font-family:'Baloo 2',sans-serif;font-weight:700;}
+  .mode-raw .step-title{font-family:'IBM Plex Mono',monospace;font-weight:500;font-size:16px;}
+
+  .step-desc{font-size:17px;line-height:1.6;color:var(--ink-soft);margin:0 0 28px;}
+  .mode-raw .step-desc{font-family:'IBM Plex Mono',monospace;font-size:14px;line-height:1.7;color:var(--ink);}
+
+  .primary-btn{width:100%;padding:16px;border:none;font-size:16px;cursor:pointer;}
+  .mode-friendly .primary-btn{background:var(--friendly-accent);color:#fff;border-radius:14px;font-weight:700;font-family:'Baloo 2',sans-serif;}
+
+  .skip-wrap{text-align:center;margin-top:14px;}
+  .skip-link{font-size:13px;color:var(--ink-soft);text-decoration:underline;cursor:pointer;}
+  .confirm-skip{font-size:13px;padding:6px 12px;margin-left:8px;border:1px solid var(--ink-soft);background:none;cursor:pointer;}
+
+  .choice-row{display:flex;gap:12px;}
+  .choice-btn{flex:1;padding:14px;border:1px solid var(--ink);background:#fff;font-size:14px;cursor:pointer;font-family:'IBM Plex Mono',monospace;}
+  .choice-btn:hover{background:var(--raw-accent-soft);}
+
+  .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:24px;}
+  .metric{padding:18px;border:1px solid var(--line);}
+  .mode-friendly .metric{border-radius:16px;background:var(--friendly-accent-soft);border-color:transparent;}
+  .mode-raw .metric{border-radius:0;background:#fff;border-color:var(--ink);font-family:'IBM Plex Mono',monospace;}
+  .metric .label{font-size:12px;color:var(--ink-soft);margin:0 0 6px;}
+  .metric .value{font-size:26px;font-weight:700;margin:0;}
+  .mode-raw .metric .value{font-weight:500;}
+
+  .tagline{font-size:16px;line-height:1.6;color:var(--ink-soft);margin:0 0 24px;}
+  .mode-raw .tagline{font-family:'IBM Plex Mono',monospace;font-size:14px;color:var(--ink);}
+
+  .secondary-btn{padding:14px 20px;border:1px solid var(--ink);background:none;font-size:14px;cursor:pointer;}
+  .mode-friendly .secondary-btn{border-radius:999px;border-color:var(--friendly-accent);color:var(--friendly-accent);font-weight:700;}
+  .mode-raw .secondary-btn{border-radius:0;font-family:'IBM Plex Mono',monospace;}
+
+  footer{margin-top:64px;font-size:13px;color:var(--ink-soft);}
+</style>
+</head>
+<body>
+<div id="app" class="mode-friendly">
+  <header>
+    <p class="eyebrow">a design experiment</p>
+    <h1>the cost of nice</h1>
+    <p class="sub">same three permission requests, run through two interfaces. toggle between them. watch what changes isn't the choice — it's what saying no costs you.</p>
+  </header>
+
+  <div class="toggle-row">
+    <div class="toggle">
+      <button id="mode-friendly-btn" type="button" class="active">friendly mode</button>
+      <button id="mode-raw-btn" type="button">raw mode</button>
+    </div>
+  </div>
+
+  <div class="ticker">
+    <span>data points collected: <span id="ticker">0</span></span>
+    <span id="step-count">step 1 of 3</span>
+  </div>
+
+  <div id="stage"></div>
+
+  <footer>built to make a point about friction, not to sell you anything.</footer>
+</div>
+
+<script>
+const steps = [
+  { title: 'Location access', friendly: 'Get better results near you.', raw: 'share precise gps location continuously, even when the app is closed, to target ads by neighborhood.' },
+  { title: 'Personalized picks', friendly: 'See picks made just for you.', raw: 'build a behavioral profile from every click, pause and scroll, to predict what keeps you engaged.' },
+  { title: 'Cross-app activity', friendly: 'Stay in sync everywhere.', raw: 'track activity across other apps and sites you use, linked to this profile indefinitely.' }
+];
+
+let state = { mode: 'friendly', step: 0, dataPoints: 0, extraClicks: 0, skipPending: false };
+
+function resetState(){
+  state = { mode: state.mode, step: 0, dataPoints: 0, extraClicks: 0, skipPending: false };
+  render();
+}
+function setMode(m){
+  state.mode = m;
+  document.getElementById('app').className = 'mode-' + m;
+  resetState();
+}
+
+function attachStageListeners(){
+  const cont = document.getElementById('continue-btn');
+  if(cont) cont.addEventListener('click', ()=>{ state.dataPoints += 35; state.step += 1; state.skipPending=false; render(); });
+  const skip = document.getElementById('skip-link');
+  if(skip) skip.addEventListener('click', ()=>{ state.skipPending = true; render(); });
+  const confirmSkip = document.getElementById('confirm-skip-btn');
+  if(confirmSkip) confirmSkip.addEventListener('click', ()=>{ state.extraClicks += 1; state.step += 1; state.skipPending=false; render(); });
+  const allow = document.getElementById('allow-btn');
+  if(allow) allow.addEventListener('click', ()=>{ state.dataPoints += 8; state.step += 1; render(); });
+  const deny = document.getElementById('deny-btn');
+  if(deny) deny.addEventListener('click', ()=>{ state.step += 1; render(); });
+  const tryOther = document.getElementById('try-other-btn');
+  if(tryOther) tryOther.addEventListener('click', ()=>{ setMode(state.mode==='friendly' ? 'raw' : 'friendly'); });
+}
+
+function render(){
+  document.getElementById('ticker').textContent = state.dataPoints;
+  document.getElementById('step-count').textContent = state.step < 3 ? ('step ' + (state.step+1) + ' of 3') : 'summary';
+  document.getElementById('mode-friendly-btn').classList.toggle('active', state.mode==='friendly');
+  document.getElementById('mode-raw-btn').classList.toggle('active', state.mode==='raw');
+
+  const stage = document.getElementById('stage');
+  if(state.step < 3){
+    const s = steps[state.step];
+    if(state.mode === 'friendly'){
+      stage.innerHTML = `
+        <div class="card">
+          <p class="step-title">${s.title}</p>
+          <p class="step-desc">${s.friendly}</p>
+          <button id="continue-btn" type="button" class="primary-btn">Continue</button>
+          <div class="skip-wrap">
+            ${state.skipPending ? `
+              <span style="font-size:13px;color:var(--ink-soft);">skip this?</span>
+              <button id="confirm-skip-btn" type="button" class="confirm-skip">confirm skip</button>
+            ` : `<span id="skip-link" class="skip-link">not now</span>`}
+          </div>
+        </div>`;
+    } else {
+      stage.innerHTML = `
+        <div class="card">
+          <p class="step-title">${s.title.toLowerCase()}</p>
+          <p class="step-desc">${s.raw}</p>
+          <div class="choice-row">
+            <button id="allow-btn" type="button" class="choice-btn">allow</button>
+            <button id="deny-btn" type="button" class="choice-btn">don't allow</button>
+          </div>
+        </div>`;
+    }
+  } else {
+    const explained = state.mode === 'raw' ? 3 : 0;
+    stage.innerHTML = `
+      <div class="metrics">
+        <div class="metric"><p class="label">data points collected</p><p class="value">${state.dataPoints}</p></div>
+        <div class="metric"><p class="label">extra clicks to say no</p><p class="value">${state.extraClicks}</p></div>
+        <div class="metric"><p class="label">choices explained to you</p><p class="value">${explained}/3</p></div>
+      </div>
+      <p class="tagline">${state.mode==='friendly' ? 'three taps, zero explanations, a profile built without you noticing.' : "three choices, fully explained, same three taps. nothing hidden costs you nothing extra."}</p>
+      <button id="try-other-btn" type="button" class="secondary-btn">try ${state.mode==='friendly' ? 'raw mode' : 'friendly mode'}</button>
+    `;
+  }
+  attachStageListeners();
+}
+
+document.getElementById('mode-friendly-btn').addEventListener('click', ()=> setMode('friendly'));
+document.getElementById('mode-raw-btn').addEventListener('click', ()=> setMode('raw'));
+
+render();
+</script>
+</body>
+</html>

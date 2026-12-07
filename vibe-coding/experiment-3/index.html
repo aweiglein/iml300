@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>the shifting house</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     PALETTE
+     ink   — text / structure (a night-house blue-slate)
+     paper — the walls (warm, not the default cream)
+     lamp  — entry & shelf accent (lamplight)
+     moss  — garden accent
+     water — puddle accent
+     rust  — thrown-rock accent
+     ============================================================ */
+  :root{
+    --ink: #1c2a33;
+    --paper: #ece4d0;
+    --paper-dim: #ddd3ba;
+    --lamp: #c98a2e;
+    --moss: #55704f;
+    --water: #3d6c82;
+    --rust: #8a4f34;
+    --line: rgba(28,42,51,0.16);
+    --accent: var(--lamp);
+  }
+
+  *{ box-sizing: border-box; }
+
+  html,body{ margin:0; padding:0; }
+
+  body{
+    background: var(--paper);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+
+  h1,h2{
+    font-family: "Fraunces", Georgia, serif;
+    font-weight: 600;
+    margin: 0 0 .5rem 0;
+    line-height: 1.15;
+  }
+
+  h1{ font-size: 2rem; }
+  h2{ font-size: 1.3rem; color: var(--accent); transition: color .3s ease; }
+
+  a{ color: var(--accent); text-decoration underline; text-underline-offset: .15em; transition: color .3s ease; }
+
+  :focus-visible{ outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  p{ margin: 0 0 1rem 0; max-width: 62ch; }
+
+  .dim{ color: rgba(28,42,51,0.6); font-size: .92rem; }
+
+  .kicker{
+    font-size: .92rem;
+    color: rgba(28,42,51,0.65);
+    margin-bottom: .35rem;
+  }
+
+  /* ---------- layout: hallway + room ---------- */
+  .house{
+    display:flex;
+    min-height:100vh;
+  }
+
+  .hallway{
+    width: 230px;
+    flex-shrink:0;
+    padding: 2rem 0 2rem 1.4rem;
+    border-right: 1px solid var(--line);
+    position: relative;
+  }
+
+  /* the river — a vertical line that takes on the current room's color */
+  .hallway::before{
+    content:"";
+    position:absolute;
+    top:2rem; bottom:2rem; left:0;
+    width: 2px;
+    background: var(--accent);
+    transition: background .3s ease;
+  }
+
+  .house-name{ font-family:"Fraunces",serif; font-size:1.05rem; margin:0 0 .15rem 0; }
+  .mood{ font-size:.85rem; color: rgba(28,42,51,0.6); margin-bottom:1.5rem; max-width:20ch; }
+
+  .hallway ul{ list-style:none; margin:0; padding:0; }
+  .hallway li{ margin:0; }
+
+  .door{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:none;
+    border:none;
+    font:inherit;
+    font-size:.98rem;
+    color: var(--ink);
+    padding:.55rem .8rem;
+    margin:.1rem 0;
+    cursor:pointer;
+    border-radius: 2px;
+    transition: background .2s ease, color .2s ease;
+  }
+  .door:hover{ background: rgba(28,42,51,0.06); }
+  .door.active{
+    color: var(--accent);
+    font-weight:600;
+    background: rgba(28,42,51,0.06);
+  }
+
+  .visit-count{
+    margin-top:2rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size:.78rem;
+    color: rgba(28,42,51,0.5);
+  }
+
+  main{
+    flex:1;
+    padding: 3rem 2.5rem;
+    max-width: 720px;
+  }
+
+  /* ---------- shelf ---------- */
+  .shelf-grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px,1fr));
+    gap: 1.1rem;
+    margin-top: 1.5rem;
+  }
+  .shelf-item{
+    border-bottom: 2px solid var(--line);
+    padding-bottom: .6rem;
+  }
+  .shelf-item:nth-child(odd){ transform: rotate(-0.6deg); }
+  .shelf-item:nth-child(even){ transform: rotate(0.6deg); }
+  .shelf-item h3{ font-size:.98rem; margin:0 0 .25rem 0; font-weight:600; }
+  .shelf-item p{ font-size:.88rem; margin:0; color: rgba(28,42,51,0.7); }
+
+  /* ---------- garden ---------- */
+  .seedling{ padding: .9rem 0; border-bottom:1px solid var(--line); }
+  .seedling:last-child{ border-bottom:none; }
+  .seedling h3{ font-size:1.02rem; margin:0 0 .2rem 0; }
+  .stage{
+    display:inline-block;
+    font-size:.78rem;
+    color: var(--moss);
+    border:1px solid var(--moss);
+    border-radius: 999px;
+    padding: .05rem .55rem;
+    margin-left:.5rem;
+  }
+
+  /* ---------- puddle ---------- */
+  #puddle-form{ display:flex; gap:.5rem; margin: 1rem 0 1.5rem 0; flex-wrap:wrap; }
+  #puddle-input{
+    flex:1; min-width:200px;
+    font:inherit; font-size:.95rem;
+    padding:.55rem .7rem;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background: rgba(255,255,255,0.35);
+    color: var(--ink);
+  }
+  #puddle-form button{
+    font:inherit; font-size:.9rem;
+    background: var(--water);
+    color: var(--paper);
+    border:none;
+    padding: .55rem 1rem;
+    border-radius:3px;
+    cursor:pointer;
+  }
+  #puddle-form button:hover{ opacity:.9; }
+  .note{ padding:.65rem 0; border-bottom:1px solid var(--line); }
+  .note p{ margin:0 0 .15rem 0; }
+  .note-time{ font-size:.78rem; color: rgba(28,42,51,0.55); }
+
+  /* ---------- thrown rock ---------- */
+  #rock-form{ display:flex; gap:.5rem; margin: 1rem 0; flex-wrap:wrap; }
+  #rock-input{
+    flex:1; min-width:200px;
+    font:inherit; font-size:.95rem;
+    padding:.55rem .7rem;
+    border:1px solid var(--line);
+    border-radius:3px;
+    background: rgba(255,255,255,0.35);
+  }
+  #rock-form button{
+    font:inherit; font-size:.9rem;
+    background: var(--rust);
+    color: var(--paper);
+    border:none;
+    padding:.55rem 1rem;
+    border-radius:3px;
+    cursor:pointer;
+  }
+  #rock-stage{
+    position:relative;
+    height: 90px;
+    margin-top: 1rem;
+    overflow:hidden;
+  }
+  .rock{
+    position:absolute;
+    top:0; left:0;
+    font-size:.85rem;
+    color: var(--ink);
+    background: var(--paper-dim);
+    border:1px solid var(--line);
+    padding:.3rem .6rem;
+    border-radius:3px;
+    animation: sink 2.2s ease-in forwards;
+  }
+  @keyframes sink{
+    0%{ transform: translateY(0) rotate(0deg); opacity:1; }
+    100%{ transform: translateY(85px) rotate(14deg); opacity:0; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .rock{ animation-duration: .01s; }
+  }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 680px){
+    .house{ flex-direction:column; }
+    .hallway{
+      width:100%; padding: 1.2rem 1rem;
+      border-right:none; border-bottom:1px solid var(--line);
+    }
+    .hallway::before{ display:none; }
+    .hallway ul{ display:flex; gap:.3rem; overflow-x:auto; }
+    .visit-count{ margin-top:.8rem; }
+    main{ padding: 2rem 1.3rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="house">
+  <nav class="hallway">
+    <p class="house-name">the shifting house</p>
+    <p class="mood" id="mood-line"></p>
+    <ul id="hallway-list"></ul>
+    <p class="visit-count" id="visit-count"></p>
+  </nav>
+
+  <main id="room-view">
+    <!-- rooms render here -->
+  </main>
+</div>
+
+<script>
+/* ============================================================
+   THE SHIFTING HOUSE
+   A starter personal-website project after Laurel Schwulst's essay
+   "My website is a shifting house next to a river of knowledge."
+   (thecreativeindependent.com, 2018)
+
+   The house has no fixed floor plan. Which door you meet first
+   in the hallway depends on how many times you've visited — the
+   house has quietly rearranged itself, the way Schwulst describes
+   waking up to a new door where a picture frame used to be.
+
+   THINGS MEANT TO BE EDITED — search for "EDIT ME":
+   - ROOM_META      → room names / accent colors
+   - MOODS          → the little status line under the house name
+   - SHELF_ITEMS    → objects on the shelf
+   - GARDEN_SEEDLINGS → ideas planted in the garden, with dates
+   ============================================================ */
+
+// ---------- EDIT ME: room labels + accent colors ----------
+const ROOM_META = {
+  entry:  { label: "entry",            accent: "var(--lamp)"  },
+  shelf:  { label: "the shelf",        accent: "var(--lamp)"  },
+  garden: { label: "the garden",       accent: "var(--moss)"  },
+  puddle: { label: "the puddle",       accent: "var(--water)" },
+  rock:   { label: "the thrown rock",  accent: "var(--rust)"  },
+};
+
+// ---------- EDIT ME: the house's mood, cycles by visit count ----------
+const MOODS = [
+  "quiet this morning — the river's low",
+  "a door moved sometime last night",
+  "the shelf resettled itself again",
+  "fog under the door, can't see the garden",
+  "the water's loud today",
+];
+
+// ---------- EDIT ME: shelf objects ----------
+const SHELF_ITEMS = [
+  { title: "an unused frame", note: "a still that didn't make the final cut" },
+  { title: "field-chart doodle", note: "from a rehearsal that ran long" },
+  { title: "a playlist for editing at 2am", note: "swap in your actual link" },
+  { title: "a line that got cut", note: "kept it here anyway" },
+];
+
+// ---------- EDIT ME: garden seedlings — planted date drives the growth stage ----------
+const GARDEN_SEEDLINGS = [
+  { title: "an idea about backstage vs. front-of-house", planted: "2026-08-30", note: "what the audience never sees" },
+  { title: "why drill can feel like choreography for a camera no one's holding", planted: "2026-07-01", note: "" },
+  { title: "the outtakes are the real cut", planted: "2026-09-10", note: "" },
+  { title: "a shot list that never got shot", planted: "2026-02-10", note: "sometimes ideas just go quiet" },
+];
+
+const EVAPORATE_MS = 1000 * 60 * 60 * 24 * 4; // puddle notes last ~4 days
+
+let currentRoom = "entry";
+let visits = 1;
+
+// ---------------- helpers ----------------
+function rotate(arr, n){
+  const len = arr.length;
+  const k = ((n % len) + len) % len;
+  return arr.slice(k).concat(arr.slice(0, k));
+}
+
+function daysAgo(isoDate){
+  return Math.floor((Date.now() - new Date(isoDate + "T00:00:00").getTime()) / 86400000);
+}
+
+function growthStage(days){
+  if (days < 3)   return "just planted";
+  if (days < 14)  return "sprouting";
+  if (days < 45)  return "budding";
+  if (days < 120) return "in bloom";
+  return "gone to seed";
+}
+
+function setAccent(roomId){
+  document.documentElement.style.setProperty("--accent", ROOM_META[roomId].accent);
+}
+
+// ---------------- room renderers ----------------
+function renderEntry(){
+  document.getElementById("room-view").innerHTML = `
+    <h1>the shifting house</h1>
+    <p>This isn't a fixed floor plan. Which room you land in first,
+    and the order they come in down the hall, shifts a little each
+    time this house is visited. Walk down and see what's changed —
+    the shelf, the garden, the puddle, the thrown rock.</p>
+    <p class="dim">Built from an idea in Laurel Schwulst's essay
+    <em>"My website is a shifting house next to a river of knowledge."</em>
+    Every room below is one of her metaphors, made literal.</p>
+  `;
+}
+
+function renderShelf(){
+  const items = SHELF_ITEMS.map(it => `
+    <div class="shelf-item">
+      <h3>${it.title}</h3>
+      <p>${it.note}</p>
+    </div>
+  `).join("");
+  document.getElementById("room-view").innerHTML = `
+    <h2>the shelf</h2>
+    <p>Small things. Nothing too heavy, or it'd break the shelf.
+    Easy to swap out when something's "so last year."</p>
+    <div class="shelf-grid">${items}</div>
+  `;
+}
+
+function renderGarden(){
+  const items = GARDEN_SEEDLINGS.map(s => {
+    const stage = growthStage(daysAgo(s.planted));
+    return `
+      <div class="seedling">
+        <h3>${s.title} <span class="stage">${stage}</span></h3>
+        ${s.note ? `<p class="dim">${s.note}</p>` : ""}
+      </div>
+    `;
+  }).join("");
+  document.getElementById("room-view").innerHTML = `
+    <h2>the garden</h2>
+    <p>Ideas planted on a date, left to grow at their own pace.
+    Nothing here is rushed — check back later for a different stage.</p>
+    ${items}
+  `;
+}
+
+function renderPuddle(){
+  document.getElementById("room-view").innerHTML = `
+    <h2>the puddle</h2>
+    <p>Leave a small ripple. It won't stay long — puddles evaporate
+    after about four days. This is shared: anyone visiting the house
+    can see what's here.</p>
+    <form id="puddle-form">
+      <input id="puddle-input" type="text" maxlength="200" placeholder="say something small" />
+      <button type="submit">drop it in</button>
+    </form>
+    <div id="puddle-notes"><p class="dim">listening to the water…</p></div>
+  `;
+  document.getElementById("puddle-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = document.getElementById("puddle-input");
+    addPuddleNote(input.value);
+    input.value = "";
+  });
+  loadPuddle();
+}
+
+function renderRock(){
+  document.getElementById("room-view").innerHTML = `
+    <h2>the thrown rock</h2>
+    <p>Some websites you don't want to maintain. Write an idea,
+    throw it, and let it sink. It isn't saved anywhere — you'll
+    never know when it hits the bottom, and you won't need to.</p>
+    <form id="rock-form">
+      <input id="rock-input" type="text" maxlength="60" placeholder="an idea, thrown" />
+      <button type="submit">throw it</button>
+    </form>
+    <div id="rock-stage"></div>
+    <p class="dim" id="rock-count"></p>
+  `;
+  document.getElementById("rock-form").addEventListener("submit", e => {
+    e.preventDefault();
+    const input = document.getElementById("rock-input");
+    if (input.value.trim()) sinkRock(input.value.trim());
+    input.value = "";
+  });
+  updateRockCountDisplay();
+}
+
+const ROOM_RENDERERS = {
+  entry: renderEntry, shelf: renderShelf, garden: renderGarden,
+  puddle: renderPuddle, rock: renderRock,
+};
+
+function switchRoom(roomId){
+  currentRoom = roomId;
+  setAccent(roomId);
+  document.querySelectorAll(".door").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.room === roomId);
+  });
+  ROOM_RENDERERS[roomId]();
+  history.replaceState(null, "", "#" + roomId);
+}
+
+// ---------------- puddle (shared storage) ----------------
+async function loadPuddle(){
+  const container = document.getElementById("puddle-notes");
+  try {
+    const list = await window.storage.list("puddle-note:", true);
+    const keys = list ? list.keys : [];
+    const now = Date.now();
+    const notes = [];
+    for (const key of keys){
+      try {
+        const res = await window.storage.get(key, true);
+        if (!res) continue;
+        const data = JSON.parse(res.value);
+        if (now - data.ts > EVAPORATE_MS){
+          window.storage.delete(key, true).catch(()=>{});
+          continue;
+        }
+        notes.push(data);
+      } catch(e){ /* skip a malformed ripple */ }
+    }
+    notes.sort((a,b) => b.ts - a.ts);
+    container.innerHTML = "";
+    if (!notes.length){
+      container.innerHTML = `<p class="dim">no ripples yet. be the first.</p>`;
+      return;
+    }
+    notes.forEach(n => {
+      const hoursLeft = Math.max(0, Math.round((EVAPORATE_MS - (now - n.ts)) / 3600000));
+      const div = document.createElement("div");
+      div.className = "note";
+      const p = document.createElement("p");
+      p.textContent = n.text; // textContent — never trust puddle input as HTML
+      const t = document.createElement("span");
+      t.className = "note-time";
+      t.textContent = `evaporates in ~${hoursLeft}h`;
+      div.appendChild(p); div.appendChild(t);
+      container.appendChild(div);
+    });
+  } catch(e){
+    container.innerHTML = `<p class="dim">the puddle's dry right now (storage unavailable).</p>`;
+  }
+}
+
+async function addPuddleNote(text){
+  text = text.trim();
+  if (!text) return;
+  text = text.slice(0, 200);
+  const ts = Date.now();
+  const key = `puddle-note:${ts}-${Math.random().toString(36).slice(2,7)}`;
+  try {
+    await window.storage.set(key, JSON.stringify({ text, ts }), true);
+    loadPuddle();
+  } catch(e){
+    console.error("couldn't leave a ripple", e);
+  }
+}
+
+// ---------------- thrown rock (only a count is kept, personal) ----------------
+let rocksThrown = 0;
+
+async function loadRockCount(){
+  try {
+    const res = await window.storage.get("rocks-thrown", false);
+    rocksThrown = res ? (parseInt(res.value, 10) || 0) : 0;
+  } catch(e){ rocksThrown = 0; }
+}
+
+function updateRockCountDisplay(){
+  const el = document.getElementById("rock-count");
+  if (el) el.textContent = rocksThrown === 0
+    ? "no rocks thrown yet"
+    : `${rocksThrown} rock${rocksThrown === 1 ? "" : "s"} thrown so far — none of them saved`;
+}
+
+function sinkRock(text){
+  const stage = document.getElementById("rock-stage");
+  const rock = document.createElement("div");
+  rock.className = "rock";
+  rock.textContent = text;
+  stage.appendChild(rock);
+  rock.addEventListener("animationend", () => rock.remove());
+
+  rocksThrown++;
+  updateRockCountDisplay();
+  window.storage.set("rocks-thrown", String(rocksThrown), false).catch(()=>{});
+  // note: the text itself is never stored — only the count
+}
+
+// ---------------- init: figure out how the house has shifted ----------------
+async function initHouse(){
+  try {
+    const res = await window.storage.get("visits", false);
+    visits = res ? (parseInt(res.value, 10) || 0) + 1 : 1;
+    await window.storage.set("visits", String(visits), false);
+  } catch(e){
+    visits = 1; // storage unavailable — house just won't remember this time
+  }
+
+  document.getElementById("mood-line").textContent = MOODS[visits % MOODS.length];
+  document.getElementById("visit-count").textContent = `visit no. ${String(visits).padStart(3, "0")}`;
+
+  // the four inner rooms rotate order based on visit count — "entry" stays the front door
+  const order = ["entry", ...rotate(["shelf", "garden", "puddle", "rock"], visits)];
+
+  const hallwayList = document.getElementById("hallway-list");
+  hallwayList.innerHTML = order.map(id => `
+    <li><button class="door" data-room="${id}" type="button">${ROOM_META[id].label}</button></li>
+  `).join("");
+  hallwayList.querySelectorAll(".door").forEach(btn => {
+    btn.addEventListener("click", () => switchRoom(btn.dataset.room));
+  });
+
+  await loadRockCount();
+
+  const startRoom = order.includes(location.hash.slice(1)) ? location.hash.slice(1) : "entry";
+  switchRoom(startRoom);
+}
+
+window.addEventListener("DOMContentLoaded", initHouse);
+</script>
+</body>
+</html>
