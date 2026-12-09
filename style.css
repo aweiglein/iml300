@@ -95,3 +95,39 @@ transform: translateY(23px) scale(0.81) rotate(-1.6deg);
 @media(max-width:620px){.container{padding:0 18px}.f1,.f2,.f3{width:100%;margin-left:0}.f2{--t:44%}.folder{padding:30px 22px 70px}.project-card:nth-child(n){margin-left:0;margin-right:0}.frame-wrap iframe{height:390px}.dropdown{left:0;right:auto}}
 @media(hover:none){.folder:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Sketchbook: show each canvas at its original size */
+
+.sketchbook-gallery {
+  grid-template-columns: 1fr;
+}
+
+.sketchbook-gallery .gallery-card:nth-child(even) {
+  margin-top: 0;
+}
+
+.sketchbook-gallery .frame-wrap {
+  width: fit-content;
+  max-width: 100%;
+  overflow: auto;
+}
+
+/* Default: exercises 2, 3, and 4 */
+.sketchbook-gallery .frame-wrap iframe {
+  display: block;
+  width: 800px;
+  height: 800px;
+  max-width: none;
+}
+
+/* Exercise 1: Face */
+.sketchbook-gallery .gallery-card:first-child iframe {
+  width: 400px;
+  height: 400px;
+}
+
+/* Exercise 5: Creative Tool */
+.sketchbook-gallery .gallery-card:last-child iframe {
+  width: 400px;
+  height: 400px;
+}

@@ -1,39 +1,191 @@
+
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sketchbook — Avery Weiglein</title><meta name="description" content="A collection of creative coding projects, interactive stories and small experiments by Avery Weiglein.">
-<link rel="stylesheet" href="style.css"><script src="main.js" defer></script></head>
-<body><header class="site-header"><a class="brand" href="index.html">avery<span>✳</span>weiglein</a><nav class="top-nav" aria-label="Main navigation">
-  <a href="index.html">home</a>
-  <details><summary>my work ▾</summary><div class="dropdown">
-    <a href="projects.html">all 3 projects</a>
-    <a href="projects.html#blinked">i blinked</a>
-    <a href="projects.html#noni">for noni</a>
-    <a href="projects.html#sucks">Everything Sucks.</a>
-  </div></details>
-  <details><summary>experiments ▾</summary><div class="dropdown">
-    <a href="sketchbook.html">p5.js sketchbook</a>
-    <a href="vibe-coding.html">9 vibe coding experiments</a>
-  </div></details>
-  <a class="nav-accent" href="about.html">little notes ↗</a>
-</nav></header>
-<main><section class="container page-head"><a class="back" href="index.html">← back to the homepage</a><div class="eyebrow">small exercises / good surprises</div>
-<h1 class="name" aria-label="the sketchbook."><span class="base" aria-hidden="true">the<em>sketchbook.</em></span><span class="uv" aria-hidden="true">the<em>sketchbook.</em></span></h1>
-<div class="win intro"><div class="titlebar">sketchbook.txt</div><div class="body"><p>Five p5.js exercises from the semester. Open each little drawer to play with it.</p></div></div></section>
-<section class="container gallery"><article class="gallery-card"><span class="meta">01 / 05 — p5.js</span>
-<h2>Exercise 1 - Face</h2><details class="preview"><summary>open a live preview</summary><div class="frame-wrap"><iframe loading="lazy" src="https://editor.p5js.org/weiglein/embed/FPV9uDSv2" title="Exercise 1 - Face"></iframe></div></details>
-<div class="card-actions"><a href="https://editor.p5js.org/weiglein/sketches/FPV9uDSv2" target="_blank" rel="noopener">see the code ↗</a></div></article>
-<article class="gallery-card"><span class="meta">02 / 05 — p5.js</span>
-<h2>Exercise 2 - Drawing Tool</h2><details class="preview"><summary>open a live preview</summary><div class="frame-wrap"><iframe loading="lazy" src="https://editor.p5js.org/weiglein/embed/dvTwhds11" title="Exercise 2 - Drawing Tool"></iframe></div></details>
-<div class="card-actions"><a href="https://editor.p5js.org/weiglein/sketches/dvTwhds11" target="_blank" rel="noopener">see the code ↗</a></div></article>
-<article class="gallery-card"><span class="meta">03 / 05 — p5.js</span>
-<h2>Exercise 3 - Iterative Pattern</h2><details class="preview"><summary>open a live preview</summary><div class="frame-wrap"><iframe loading="lazy" src="https://editor.p5js.org/weiglein/embed/K3EbqdwB_" title="Exercise 3 - Iterative Pattern"></iframe></div></details>
-<div class="card-actions"><a href="https://editor.p5js.org/weiglein/sketches/K3EbqdwB_" target="_blank" rel="noopener">see the code ↗</a></div></article>
-<article class="gallery-card"><span class="meta">04 / 05 — p5.js</span>
-<h2>Exercise 4 - 30 Second Music Video</h2><details class="preview"><summary>open a live preview</summary><div class="frame-wrap"><iframe loading="lazy" src="https://editor.p5js.org/weiglein/embed/39gthD2qV" title="Exercise 4 - 30 Second Music Video"></iframe></div></details>
-<div class="card-actions"><a href="https://editor.p5js.org/weiglein/sketches/39gthD2qV" target="_blank" rel="noopener">see the code ↗</a></div></article>
-<article class="gallery-card"><span class="meta">05 / 05 — p5.js</span>
-<h2>Exercise 5 - Creative Tool</h2><details class="preview"><summary>open a live preview</summary><div class="frame-wrap"><iframe loading="lazy" src="https://editor.p5js.org/weiglein/embed/BctINHEKh" title="Exercise 5 - Creative Tool"></iframe></div></details>
-<div class="card-actions"><a href="https://editor.p5js.org/weiglein/sketches/BctINHEKh" target="_blank" rel="noopener">see the code ↗</a></div></article></section></main>
-<footer class="container footnote">made with love &amp; frustration <span class="heart">♥</span> &nbsp; <a href="index.html">back home</a></footer>
-</body></html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sketchbook — Avery Weiglein</title>
+  <meta name="description" content="Five creative coding exercises by Avery Weiglein.">
+  <link rel="stylesheet" href="style.css">
+  <script src="main.js" defer></script>
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html">avery<span>✳</span>weiglein</a>
+
+  <nav class="top-nav" aria-label="Main navigation">
+    <a href="index.html">home</a>
+
+    <details>
+      <summary>my work ▾</summary>
+      <div class="dropdown">
+        <a href="projects.html">all 3 projects</a>
+        <a href="projects.html#blinked">i blinked</a>
+        <a href="projects.html#noni">for noni</a>
+        <a href="projects.html#sucks">Everything Sucks.</a>
+      </div>
+    </details>
+
+    <details>
+      <summary>experiments ▾</summary>
+      <div class="dropdown">
+        <a href="sketchbook.html">p5.js sketchbook</a>
+        <a href="vibe-coding.html">9 vibe coding experiments</a>
+      </div>
+    </details>
+
+    <a class="nav-accent" href="about.html">little notes ↗</a>
+  </nav>
+</header>
+
+<main>
+
+  <section class="container page-head">
+    <a class="back" href="index.html">← back to the homepage</a>
+    <div class="eyebrow">small exercises / good surprises</div>
+
+    <h1 class="name" aria-label="the sketchbook.">
+      <span class="base" aria-hidden="true">the<em>sketchbook.</em></span>
+      <span class="uv" aria-hidden="true">the<em>sketchbook.</em></span>
+    </h1>
+
+    <div class="win intro">
+      <div class="titlebar">sketchbook.txt</div>
+      <div class="body">
+        <p>Five p5.js exercises from the semester. Play with each sketch below, and open its little drawer to read more.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="container gallery sketchbook-gallery">
+
+    <!-- EXERCISE 1 -->
+    <article class="gallery-card">
+      <span class="meta">01 / 05 — p5.js</span>
+      <h2>Exercise 1 - Face</h2>
+
+      <!-- LIVE PREVIEW: ALWAYS VISIBLE -->
+      <div class="frame-wrap">
+        <iframe
+          src="https://editor.p5js.org/weiglein/embed/FPV9uDSv2"
+          title="Exercise 1 - Face">
+        </iframe>
+      </div>
+
+      <!-- DESCRIPTION DROPDOWN -->
+      <details class="preview">
+        <summary>read the description</summary>
+        <p>My first p5.js exercise!!! I wanted to make a cotton candy cloud with an eyeball in the middle that follows your cursor.</p>
+      </details>
+
+      <div class="card-actions">
+        <a href="https://editor.p5js.org/weiglein/sketches/FPV9uDSv2"
+           target="_blank" rel="noopener">see the code ↗</a>
+      </div>
+    </article>
+
+    <!-- EXERCISE 2 -->
+    <article class="gallery-card">
+      <span class="meta">02 / 05 — p5.js</span>
+      <h2>Exercise 2 - Drawing Tool</h2>
+
+      <div class="frame-wrap">
+        <iframe
+          src="https://editor.p5js.org/weiglein/embed/dvTwhds11"
+          title="Exercise 2 - Drawing Tool">
+        </iframe>
+      </div>
+
+      <details class="preview">
+        <summary>read the description</summary>
+        <p>For this week’s drawing tool, I made a retro phone handle because I miss my parents and wish I had more time to talk to them.</p>
+      </details>
+
+      <div class="card-actions">
+        <a href="https://editor.p5js.org/weiglein/sketches/dvTwhds11"
+           target="_blank" rel="noopener">see the code ↗</a>
+      </div>
+    </article>
+
+    <!-- EXERCISE 3 -->
+    <article class="gallery-card">
+      <span class="meta">03 / 05 — p5.js</span>
+      <h2>Exercise 3 - Iterative Pattern</h2>
+
+      <div class="frame-wrap">
+        <iframe
+          src="https://editor.p5js.org/weiglein/embed/K3EbqdwB_"
+          title="Exercise 3 - Iterative Pattern">
+        </iframe>
+      </div>
+
+      <details class="preview">
+        <summary>read the description</summary>
+        <p>A psychedelic pattern using for loops. The inner circle gets bigger/smaller depending on where your cursor moves within the y-axis, and clicking changes its color. </p>
+      </details>
+
+      <div class="card-actions">
+        <a href="https://editor.p5js.org/weiglein/sketches/K3EbqdwB_"
+           target="_blank" rel="noopener">see the code ↗</a>
+      </div>
+    </article>
+
+    <!-- EXERCISE 4 -->
+    <article class="gallery-card">
+      <span class="meta">04 / 05 — p5.js</span>
+      <h2>Exercise 4 - 30 Second Music Video</h2>
+
+      <div class="frame-wrap">
+        <iframe
+          src="https://editor.p5js.org/weiglein/embed/39gthD2qV"
+          title="Exercise 4 - 30 Second Music Video">
+        </iframe>
+      </div>
+
+      <details class="preview">
+        <summary>read the description</summary>
+        <p>A music video I made for one of my favorite songs, New Star in the Sky by Air!</p>
+      </details>
+
+      <div class="card-actions">
+        <a href="https://editor.p5js.org/weiglein/sketches/39gthD2qV"
+           target="_blank" rel="noopener">see the code ↗</a>
+      </div>
+    </article>
+
+    <!-- EXERCISE 5 -->
+    <article class="gallery-card">
+      <span class="meta">05 / 05 — p5.js</span>
+      <h2>Exercise 5 - Creative Tool</h2>
+
+      <div class="frame-wrap">
+        <iframe
+          src="https://editor.p5js.org/weiglein/embed/BctINHEKh"
+          title="Exercise 5 - Creative Tool">
+        </iframe>
+      </div>
+
+      <details class="preview">
+        <summary>read the description</summary>
+        <p>An experiment with text distortion, inspired by Patt Vira! The current word surrounding the inner circle is "meow", but I have instructions on how to change it in the site!</p>
+      </details>
+
+      <div class="card-actions">
+        <a href="https://editor.p5js.org/weiglein/sketches/BctINHEKh"
+           target="_blank" rel="noopener">see the code ↗</a>
+      </div>
+    </article>
+
+  </section>
+</main>
+
+<footer class="container footnote">
+  made with love &amp; frustration
+  <span class="heart">♥</span>
+  &nbsp; <a href="index.html">back home</a>
+</footer>
+
+</body>
+</html>
