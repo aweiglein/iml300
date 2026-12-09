@@ -1,7 +1,7 @@
 // Glitter room: dust that scatters and lights up around the cursor, like a UV torch. Runs on every page.
 const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const cv=document.createElement('canvas');cv.className='glitter';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);
-const g=cv.getContext('2d'),name=document.querySelector('.name'),pal=['#8ff0dd','#ff7ad9','#fff0a0','#c3b5ff','#ffffff'];
+const g=cv.getContext('2d'),pal=['#8ff0dd','#ff7ad9','#fff0a0','#c3b5ff','#ffffff'];
 let W,H,dust=[],fx=[],px=0,py=0,lx=0,ly=0,seen=-1e9,tx0=-99,ty0=-99;
 const star=(x,y,r,a=0)=>{g.beginPath();for(let i=0;i<8;i++){const t=a+i*Math.PI/4,d=i%2?r*.25:r;g.lineTo(x+Math.cos(t)*d,y+Math.sin(t)*d)}g.fill()};
 const fit=()=>{
@@ -27,6 +27,7 @@ const frame=now=>{
   fx=fx.filter(f=>f.life>0);
   for(const f of fx){f.x+=f.vx;f.y+=f.vy;f.vx*=.96;f.vy=f.vy*.96+.12;f.a+=.08;f.life-=.017;g.globalAlpha=Math.max(f.life,0);g.fillStyle=f.c;star(f.x,f.y,f.r*(.4+f.life*.6),f.a)}
   g.globalAlpha=1;g.globalCompositeOperation='source-over';
+  const name=document.querySelector('.name');
   if(name){const r=name.getBoundingClientRect();if(r.bottom>0){name.style.setProperty('--rx',lx-r.left+'px');name.style.setProperty('--ry',ly-r.top+'px')}}
 };
 const loop=t=>{frame(t);if(!calm)requestAnimationFrame(loop)};requestAnimationFrame(loop);
@@ -35,8 +36,8 @@ if(!calm){
   addEventListener('pointerdown',e=>spawn(e.clientX,e.clientY,28,6,1.5));
 }
 
-// Folders: a pastel sheen follows the cursor across the paper.
-document.querySelectorAll('.folder').forEach(f=>f.addEventListener('pointermove',e=>{const r=f.getBoundingClientRect();f.style.setProperty('--x',e.clientX-r.left+'px');f.style.setProperty('--y',e.clientY-r.top+'px')}));
+// Paper sheen: folders and cards catch a pastel highlight that follows the cursor.
+addEventListener('pointermove',e=>{const f=e.target.closest&&e.target.closest('.folder,.project-card,.gallery-card');if(!f)return;const r=f.getBoundingClientRect();f.style.setProperty('--x',e.clientX-r.left+'px');f.style.setProperty('--y',e.clientY-r.top+'px')});
 
 // Keep only one navigation dropdown expanded at a time.
 const navMenus=[...document.querySelectorAll('.top-nav details')];
